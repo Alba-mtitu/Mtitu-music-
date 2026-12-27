@@ -1,19 +1,14 @@
-```html
+
 <!DOCTYPE html>
 <!--
-  HOW TO COPY: Tap the Copy icon at the top-right of this box (or the Copy icon below this message)
-  and paste into www/index.html in GitHub. Then reply "Step 2" for the Widget + APK Workflow!
+  TIP: Tap the Copy icon INSIDE the top-right of this code box (not the bottom message Copy button)
+  so "```html" isn't included! Paste into www/index.html -> Commit changes.
 
-  WHAT'S NEW IN THIS FILE:
-  1. Custom Playlists tab (Create playlists, add/remove songs, play/shuffle playlists)
-  2. Dynamic Auto-Changing Wallpapers on the Now Playing square box (10 built-in + add your own phone photos!)
-  3. Android Home Screen Widget sync bridge (Play/Pause, Next, Previous, live song title)
-
-  WHAT IS A RELEASE SIGNED APK?
-  - Debug APK (what we build right now): Quick test build signed with a temporary test key. Works great on your own phone!
-  - Release Signed APK: Compressed, faster, smaller final build signed with your own private Keystore password.
-    It is required if you want to upload to Google Play Store, and ensures future app updates verify they are from you.
-    (Ask me after Step 2 if you'd like to add Release Signing to your GitHub workflow!)
+  FIXED & UPDATED:
+  1. Spinning Santuri (Vinyl) Disc in the center of the Dynamic Wallpaper square box!
+  2. Removed the Wallpaper button from the square box & moved it into Settings (top-right gear icon).
+  3. Fixed top bar icon fitting on narrow phones + cleaned up underscores (_) in song titles.
+  4. Auto-cleans stray "```html" text if it gets pasted by mistake.
 -->
 <html lang="en">
 <head>
@@ -84,42 +79,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 20px 12px;
+      padding: 16px 16px 10px;
       flex-shrink: 0;
+      gap: 6px;
     }
 
     .brand-wordmark {
-      font-size: 1.42rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.5px;
       display: flex;
       align-items: center;
       gap: 2px;
       user-select: none;
+      min-width: 0;
     }
     .brand-wordmark .orange { color: var(--accent); }
     .brand-wordmark .white { color: #ffffff; }
 
     .brand-tag {
-      font-size: 0.6rem;
+      font-size: 0.56rem;
       font-weight: 700;
-      letter-spacing: 0.9px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-left: 8px;
-      padding: 2px 7px;
+      margin-left: 6px;
+      padding: 2px 6px;
       border: 1px solid var(--border);
       border-radius: 999px;
+      flex-shrink: 0;
     }
 
-    .top-icons { display: flex; align-items: center; gap: 4px; }
+    .top-icons { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 
     .icon-btn {
       background: transparent;
       border: none;
       color: var(--text-main);
-      width: 38px;
-      height: 38px;
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -130,13 +128,13 @@
     .icon-btn.active { color: var(--accent); background: var(--accent-soft); }
 
     .search-drawer {
-      padding: 0 20px;
+      padding: 0 16px;
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.25s ease, padding 0.25s ease;
       flex-shrink: 0;
     }
-    .search-drawer.open { max-height: 60px; padding: 0 20px 10px; }
+    .search-drawer.open { max-height: 60px; padding: 0 16px 10px; }
 
     .search-input-wrap {
       display: flex;
@@ -160,7 +158,7 @@
     .pill-tabs {
       display: flex;
       gap: 9px;
-      padding: 6px 20px 14px;
+      padding: 6px 16px 14px;
       overflow-x: auto;
       scrollbar-width: none;
       flex-shrink: 0;
@@ -190,7 +188,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 20px 10px;
+      padding: 4px 16px 10px;
       flex-shrink: 0;
     }
     .song-count { font-size: 0.92rem; color: var(--text-muted); font-weight: 500; }
@@ -200,7 +198,7 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 20px;
+      padding: 8px 16px;
       background: #221b18;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -230,10 +228,10 @@
     .content-scroll::-webkit-scrollbar-thumb { background: #2f2c2a; border-radius: 99px; }
 
     .home-wrap {
-      padding: 4px 20px 20px;
+      padding: 4px 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hero-card {
@@ -272,40 +270,42 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 14px;
+      padding: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
+      min-width: 0;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .quick-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
 
     .quick-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: var(--accent-soft);
       color: var(--accent);
       display: grid;
       place-items: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       flex-shrink: 0;
     }
-    .quick-label { font-size: 0.9rem; font-weight: 700; }
-    .quick-count { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .quick-text { min-width: 0; flex: 1; }
+    .quick-label { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quick-count { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .section-title { font-size: 1.02rem; font-weight: 700; }
     .section-link { background: none; border: none; color: var(--accent); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 
     .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .h-scroll::-webkit-scrollbar { display: none; }
 
-    .mini-card { width: 118px; flex-shrink: 0; cursor: pointer; }
+    .mini-card { width: 114px; flex-shrink: 0; cursor: pointer; }
     .mini-card-art {
-      width: 118px;
-      height: 118px;
+      width: 114px;
+      height: 114px;
       border-radius: 14px;
       overflow: hidden;
       background: var(--bg-pill);
@@ -315,16 +315,15 @@
       place-items: center;
     }
     .mini-card-art img { width: 100%; height: 100%; object-fit: cover; }
-    .mini-card-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-card-sub { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-card-title { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-card-sub { font-size: 0.73rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Track Row */
     .track-row {
       position: relative;
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 9px 20px;
+      padding: 9px 16px;
       cursor: pointer;
       transition: background 0.15s ease;
     }
@@ -343,8 +342,8 @@
 
     .art-box {
       position: relative;
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 10px;
       overflow: hidden;
       flex-shrink: 0;
@@ -392,7 +391,7 @@
 
     .track-details { flex: 1; min-width: 0; }
     .track-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       color: var(--text-main);
       white-space: nowrap;
@@ -401,7 +400,7 @@
       margin-bottom: 4px;
     }
     .track-row.playing .track-name { color: var(--accent); }
-    .track-sub { font-size: 0.82rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-sub { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .row-checkbox { display: none; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
     .select-mode .row-checkbox { display: block; }
@@ -422,18 +421,17 @@
 
     .group-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-      padding: 8px 20px;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+      padding: 8px 16px;
     }
     .group-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
-      position: relative;
     }
     .group-card:hover { transform: translateY(-2px); border-color: var(--accent); }
     .group-card-art {
@@ -447,14 +445,14 @@
       place-items: center;
     }
     .group-card-art img { width: 100%; height: 100%; object-fit: cover; }
-    .group-card-title { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .group-card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .group-card-title { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .group-card-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 
     .playlist-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 20px 12px;
+      padding: 4px 16px 12px;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -505,7 +503,6 @@
     }
     .cta-btn.secondary { background: var(--bg-pill); box-shadow: none; border: 1px solid var(--border); }
 
-    /* Sticky Mini-Player */
     .mini-player {
       position: fixed;
       left: 10px;
@@ -534,14 +531,13 @@
     .mini-title { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-artist { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Now Playing Pane */
     .now-playing-pane {
       background: linear-gradient(180deg, #1b1715 0%, #0e0d0c 100%);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px 26px;
+      padding: 20px 24px;
       height: 100vh;
     }
 
@@ -581,11 +577,11 @@
     }
     .stage-tab.active { background: var(--accent); color: #fff; }
 
-    /* Square Artwork & Dynamic Wallpaper Stage */
+    /* Square Box: Dynamic Wallpaper + Spinning Santuri Disc */
     .np-artwork-stage {
       position: relative;
       width: 100%;
-      max-width: 320px;
+      max-width: 315px;
       aspect-ratio: 1;
       margin: 12px auto;
       border-radius: 22px;
@@ -610,51 +606,85 @@
     .np-wallpaper-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.5) 100%);
+      background: radial-gradient(circle at center, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.52) 100%);
       z-index: 2;
       pointer-events: none;
     }
 
-    .np-center-badge {
+    /* Spinning Santuri (Vinyl Record) Disc */
+    .santuri-disc {
       position: relative;
       z-index: 3;
-      width: 78px;
-      height: 78px;
-      border-radius: 20px;
-      background: rgba(16, 15, 14, 0.65);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 74%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #131211 0px,
+          #131211 3px,
+          #211f1d 4px,
+          #131211 5px
+        );
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.1);
       display: grid;
       place-items: center;
-      font-size: 2rem;
-      font-weight: 800;
-      color: #fff;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      animation: santuriSpin 9s linear infinite;
+      animation-play-state: paused;
+    }
+    .santuri-disc.spinning { animation-play-state: running; }
+
+    .santuri-disc::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 38%, transparent 62%, rgba(255,255,255,0.08) 100%);
       pointer-events: none;
     }
 
-    .np-artwork-stage img#npArtImg {
+    .santuri-label {
       position: relative;
-      z-index: 4;
+      width: 42%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #9c2508);
+      border: 3px solid #0e0d0c;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+    }
+
+    .santuri-label img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
-    .wp-stage-btn {
+    .santuri-label-text {
+      font-weight: 900;
+      font-size: 1.55rem;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .santuri-spindle {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
-      z-index: 6;
-      background: rgba(16, 15, 14, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      cursor: pointer;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #0b0a09;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      z-index: 4;
+    }
+
+    @keyframes santuriSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     canvas#visualizer {
@@ -753,7 +783,6 @@
     }
     .chip-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -853,13 +882,7 @@
       margin-bottom: 12px;
     }
 
-    /* Wallpaper Grid */
-    .wp-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .wp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
     .wp-thumb {
       aspect-ratio: 1;
       border-radius: 12px;
@@ -884,13 +907,7 @@
       font-size: 11px;
       cursor: pointer;
     }
-    .wp-toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      font-size: 0.88rem;
-    }
+    .wp-toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 0.88rem; }
   </style>
 </head>
 <body>
@@ -904,13 +921,13 @@
         </div>
         <div class="top-icons">
           <button class="icon-btn" id="toggleSearchBtn" title="Search">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
           <button class="icon-btn" id="importMenuBtn" title="Scan or Add Music">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
           </button>
-          <button class="icon-btn" id="topEqBtn" title="Equalizer">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+          <button class="icon-btn" id="topSettingsBtn" title="Settings & Wallpapers">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.25.4-1.51 1z"/></svg>
           </button>
         </div>
       </header>
@@ -967,7 +984,7 @@
         </button>
 
         <div class="stage-switcher">
-          <button class="stage-tab active" data-stage="art">Art</button>
+          <button class="stage-tab active" data-stage="art">Santuri</button>
           <button class="stage-tab" data-stage="viz">Visualizer</button>
           <button class="stage-tab" data-stage="lyrics">Lyrics</button>
         </div>
@@ -975,14 +992,20 @@
         <button class="chip-btn" id="sleepTimerBadge" title="Sleep Timer">🌙 Timer</button>
       </div>
 
-      <!-- Square Box with Dynamic Changing Wallpapers -->
+      <!-- Clean Square Box: Dynamic Changing Wallpaper + Spinning Santuri Disc -->
       <div class="np-artwork-stage" id="npArtworkStage">
         <div class="np-wallpaper-layer" id="npWallpaperLayer"></div>
-        <div class="np-wallpaper-overlay" id="npWallpaperOverlay"></div>
-        <div class="np-center-badge" id="npCenterBadge">M</div>
-        <img id="npArtImg" src="" alt="" style="display:none;" />
+        <div class="np-wallpaper-overlay"></div>
+
+        <div class="santuri-disc" id="santuriDisc">
+          <div class="santuri-label">
+            <img id="npArtImg" src="" alt="" style="display:none;" />
+            <span class="santuri-label-text" id="npCenterBadge">M</span>
+          </div>
+          <div class="santuri-spindle"></div>
+        </div>
+
         <canvas id="visualizer"></canvas>
-        <button class="wp-stage-btn" id="openWpBtn" title="Wallpapers">🖼 Wallpapers</button>
 
         <div class="lyrics-panel" id="lyricsPanel">
           <div class="lyrics-toolbar">
@@ -1063,6 +1086,20 @@
     </button>
   </div>
 
+  <!-- Settings Sheet (Wallpapers, EQ, Sleep Timer, Scan) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="action-sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">MTITU Settings</span>
+        <button class="chip-btn" data-close="settingsModal">Close</button>
+      </div>
+      <button class="sheet-item" id="setWallpapersBtn">🖼 Dynamic Stage Wallpapers</button>
+      <button class="sheet-item" id="setEqBtn">🎚 5-Band Equalizer</button>
+      <button class="sheet-item" id="setTimerBtn">🌙 Sleep Timer</button>
+      <button class="sheet-item" id="setScanBtn" style="display:none;">📱 Re-Scan Phone Audio</button>
+    </div>
+  </div>
+
   <!-- Import Modal -->
   <div class="modal-backdrop" id="importModal">
     <div class="action-sheet">
@@ -1140,8 +1177,8 @@
         <button class="chip-btn active" id="wpAutoBtn">On</button>
       </div>
       <div class="wp-toggle-row">
-        <span>Wallpaper mode (even if song has cover)</span>
-        <button class="chip-btn active" id="wpAlwaysBtn">On</button>
+        <span>Show album cover on Santuri center</span>
+        <button class="chip-btn active" id="wpCoverLabelBtn">On</button>
       </div>
       <button class="cta-btn" id="addWpPhotoBtn" style="width:100%;margin-top:8px;">🖼 Add Photos from Phone Gallery</button>
       <div class="wp-grid" id="wpGrid"></div>
@@ -1214,6 +1251,11 @@
   <audio id="audio"></audio>
 
   <script>
+    // Auto-clean accidental markdown code-fence text nodes (```html / ```)
+    Array.from(document.body.childNodes).forEach((n) => {
+      if (n.nodeType === 3 && n.textContent.includes("```")) n.remove();
+    });
+
     const audio = document.getElementById("audio");
     const fileInput = document.getElementById("fileInput");
     const folderInput = document.getElementById("folderInput");
@@ -1228,7 +1270,7 @@
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const importMenuBtn = document.getElementById("importMenuBtn");
-    const topEqBtn = document.getElementById("topEqBtn");
+    const topSettingsBtn = document.getElementById("topSettingsBtn");
 
     const pillTabs = document.getElementById("pillTabs");
     const sortBtn = document.getElementById("sortBtn");
@@ -1251,10 +1293,9 @@
     const collapseNpBtn = document.getElementById("collapseNpBtn");
     const sleepTimerBadge = document.getElementById("sleepTimerBadge");
     const npWallpaperLayer = document.getElementById("npWallpaperLayer");
-    const npWallpaperOverlay = document.getElementById("npWallpaperOverlay");
+    const santuriDisc = document.getElementById("santuriDisc");
     const npCenterBadge = document.getElementById("npCenterBadge");
     const npArtImg = document.getElementById("npArtImg");
-    const openWpBtn = document.getElementById("openWpBtn");
     const npTitle = document.getElementById("npTitle");
     const npArtist = document.getElementById("npArtist");
     const favBtn = document.getElementById("favBtn");
@@ -1282,6 +1323,7 @@
     const canvas = document.getElementById("visualizer");
     const ctx = canvas.getContext("2d");
 
+    const settingsModal = document.getElementById("settingsModal");
     const importModal = document.getElementById("importModal");
     const sheetScanDeviceBtn = document.getElementById("sheetScanDeviceBtn");
     const actionModal = document.getElementById("actionModal");
@@ -1327,14 +1369,12 @@
     let parsedLyrics = [];
     let lastActiveLyricIdx = -1;
 
-    // Persistent Data
     const favMap = JSON.parse(localStorage.getItem("mtitu_favs") || "{}");
     const lyricsMap = JSON.parse(localStorage.getItem("mtitu_lyrics") || "{}");
     let recentIds = JSON.parse(localStorage.getItem("mtitu_recent") || "[]");
     const hiddenSet = new Set(JSON.parse(localStorage.getItem("mtitu_hidden") || "[]"));
     let playlists = JSON.parse(localStorage.getItem("mtitu_playlists") || "[]");
 
-    // Wallpapers State (10 Built-in Offline SVG/Gradient Wallpapers + Custom Gallery Wallpapers)
     const BUILTIN_WALLPAPERS = [
       { id: "wp1", css: "radial-gradient(circle at 30% 25%, #ff6b2b 0%, #7a1c08 45%, #120d0c 100%)" },
       { id: "wp2", css: "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)" },
@@ -1349,10 +1389,9 @@
     ];
     let customWallpapers = [];
     let wpAutoChange = JSON.parse(localStorage.getItem("mtitu_wp_auto") ?? "true");
-    let wpAlwaysShow = JSON.parse(localStorage.getItem("mtitu_wp_always") ?? "true");
+    let wpShowCoverOnDisc = JSON.parse(localStorage.getItem("mtitu_wp_cover_disc") ?? "true");
     let currentWpIndex = 0;
 
-    // Web Audio API + 5-Band EQ
     let audioCtx = null;
     let analyser = null;
     let eqNodes = [];
@@ -1393,7 +1432,11 @@
       return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MtituScanner);
     }
 
-    // --- Sync Home Screen Widget ---
+    function cleanDisplayText(str) {
+      if (!str) return "";
+      return String(str).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    }
+
     function syncWidgetState() {
       if (!hasNativeScanner() || !window.Capacitor.Plugins.MtituScanner.updateWidget) return;
       const track = tracks.find((t) => t.id === currentTrackId);
@@ -1407,13 +1450,9 @@
     }
 
     window.mtituWidgetCommand = function (action) {
-      if (action === "playPause") {
-        audio.paused ? playAudio() : pauseAudio();
-      } else if (action === "next") {
-        playNext();
-      } else if (action === "prev") {
-        playPrev();
-      }
+      if (action === "playPause") audio.paused ? playAudio() : pauseAudio();
+      else if (action === "next") playNext();
+      else if (action === "prev") playPrev();
     };
 
     if (hasNativeScanner() && window.Capacitor.Plugins.MtituScanner.addListener) {
@@ -1424,7 +1463,6 @@
       } catch {}
     }
 
-    // --- Native Android MediaStore Auto-Scanner ---
     async function scanDeviceAudio() {
       if (!hasNativeScanner()) return;
       isScanning = true;
@@ -1442,16 +1480,17 @@
 
           const playableUrl = window.Capacitor.convertFileSrc(item.path);
           const artUrl = item.artPath ? window.Capacitor.convertFileSrc(item.artPath) : null;
+          const fileName = item.path.split("/").pop();
 
           nativeTracks.push({
             id: trackKey,
             isNative: true,
             path: item.path,
-            fileName: item.path.split("/").pop(),
+            fileName,
             size: item.size || 0,
-            title: item.title || parseFilename(item.path.split("/").pop()).title,
-            artist: item.artist && item.artist !== "<unknown>" ? item.artist : "Unknown Artist",
-            album: item.album && item.album !== "<unknown>" ? item.album : "Offline Singles",
+            title: cleanDisplayText(item.title || parseFilename(fileName).title),
+            artist: item.artist && item.artist !== "<unknown>" ? cleanDisplayText(item.artist) : "Unknown Artist",
+            album: item.album && item.album !== "<unknown>" ? cleanDisplayText(item.album) : "Offline Singles",
             folder: item.folder || "Device Music",
             favorite: !!favMap[trackKey],
             lyrics: lyricsMap[trackKey] || "",
@@ -1473,7 +1512,6 @@
       }
     }
 
-    // --- IndexedDB (Tracks + Custom Wallpapers) ---
     const DB_NAME = "MTITU_Music_v2";
     const STORE_TRACKS = "tracks";
     const STORE_WALLPAPERS = "wallpapers";
@@ -1485,29 +1523,22 @@
           const req = indexedDB.open(DB_NAME, 2);
           req.onupgradeneeded = (e) => {
             const database = e.target.result;
-            if (!database.objectStoreNames.contains(STORE_TRACKS)) {
-              database.createObjectStore(STORE_TRACKS, { keyPath: "id" });
-            }
-            if (!database.objectStoreNames.contains(STORE_WALLPAPERS)) {
-              database.createObjectStore(STORE_WALLPAPERS, { keyPath: "id" });
-            }
+            if (!database.objectStoreNames.contains(STORE_TRACKS)) database.createObjectStore(STORE_TRACKS, { keyPath: "id" });
+            if (!database.objectStoreNames.contains(STORE_WALLPAPERS)) database.createObjectStore(STORE_WALLPAPERS, { keyPath: "id" });
           };
           req.onsuccess = (e) => {
             db = e.target.result;
             Promise.all([loadTracksFromDB(), loadWallpapersFromDB()]).then(resolve);
           };
           req.onerror = () => resolve();
-        } catch {
-          resolve();
-        }
+        } catch { resolve(); }
       });
     }
 
     function saveTrackToDB(track) {
       if (!db || track.isNative) return;
       try {
-        const tx = db.transaction(STORE_TRACKS, "readwrite");
-        tx.objectStore(STORE_TRACKS).put({
+        db.transaction(STORE_TRACKS, "readwrite").objectStore(STORE_TRACKS).put({
           id: track.id, title: track.title, artist: track.artist, album: track.album,
           folder: track.folder, favorite: track.favorite, lyrics: track.lyrics || "",
           gradient: track.gradient, artBlob: track.artBlob || null, file: track.file, addedAt: track.addedAt
@@ -1554,7 +1585,6 @@
       });
     }
 
-    // --- Dynamic Wallpapers Logic ---
     function getAllWallpapers() {
       return customWallpapers.length > 0 ? [...customWallpapers, ...BUILTIN_WALLPAPERS] : BUILTIN_WALLPAPERS;
     }
@@ -1571,7 +1601,7 @@
       const wp = list[currentWpIndex % list.length] || BUILTIN_WALLPAPERS[0];
       const track = tracks.find((t) => t.id === currentTrackId);
 
-      const showCover = track && track.artUrl && !wpAlwaysShow;
+      const showCover = track && track.artUrl && wpShowCoverOnDisc;
       if (showCover) {
         npArtImg.src = track.artUrl;
         npArtImg.style.display = "block";
@@ -1582,26 +1612,45 @@
         npCenterBadge.textContent = track ? (track.title[0] || "M").toUpperCase() : "M";
       }
 
-      if (wp.isCustom) {
-        npWallpaperLayer.style.backgroundImage = `url("${wp.url}")`;
-      } else {
-        npWallpaperLayer.style.backgroundImage = wp.css;
-      }
+      if (wp.isCustom) npWallpaperLayer.style.backgroundImage = `url("${wp.url}")`;
+      else npWallpaperLayer.style.backgroundImage = wp.css;
+
       npWallpaperLayer.classList.remove("zoomed");
       void npWallpaperLayer.offsetWidth;
       npWallpaperLayer.classList.add("zoomed");
     }
 
-    openWpBtn.addEventListener("click", (e) => { e.stopPropagation(); renderWpModal(); wpModal.classList.add("open"); });
-    document.getElementById("addWpPhotoBtn").addEventListener("click", () => wpInput.click());
+    // Settings Modal Triggers
+    topSettingsBtn.addEventListener("click", () => {
+      document.getElementById("setScanBtn").style.display = hasNativeScanner() ? "flex" : "none";
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("setWallpapersBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+      renderWpModal();
+      wpModal.classList.add("open");
+    });
+    document.getElementById("setEqBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+      renderEQModal();
+      eqModal.classList.add("open");
+    });
+    document.getElementById("setTimerBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+      timerModal.classList.add("open");
+    });
+    document.getElementById("setScanBtn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+      scanDeviceAudio();
+    });
 
+    document.getElementById("addWpPhotoBtn").addEventListener("click", () => wpInput.click());
     wpInput.addEventListener("change", (e) => {
       const files = Array.from(e.target.files).filter((f) => f.type.startsWith("image/"));
       if (!files.length || !db) return;
       files.forEach((file) => {
         const id = `wp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const tx = db.transaction(STORE_WALLPAPERS, "readwrite");
-        tx.objectStore(STORE_WALLPAPERS).put({ id, blob: file });
+        db.transaction(STORE_WALLPAPERS, "readwrite").objectStore(STORE_WALLPAPERS).put({ id, blob: file });
         customWallpapers.unshift({ id, isCustom: true, url: URL.createObjectURL(file) });
       });
       currentWpIndex = 0;
@@ -1615,10 +1664,9 @@
       localStorage.setItem("mtitu_wp_auto", JSON.stringify(wpAutoChange));
       renderWpModal();
     });
-
-    document.getElementById("wpAlwaysBtn").addEventListener("click", () => {
-      wpAlwaysShow = !wpAlwaysShow;
-      localStorage.setItem("mtitu_wp_always", JSON.stringify(wpAlwaysShow));
+    document.getElementById("wpCoverLabelBtn").addEventListener("click", () => {
+      wpShowCoverOnDisc = !wpShowCoverOnDisc;
+      localStorage.setItem("mtitu_wp_cover_disc", JSON.stringify(wpShowCoverOnDisc));
       applyStageWallpaper();
       renderWpModal();
     });
@@ -1628,9 +1676,9 @@
       autoBtn.textContent = wpAutoChange ? "On" : "Off";
       autoBtn.classList.toggle("active", wpAutoChange);
 
-      const alwaysBtn = document.getElementById("wpAlwaysBtn");
-      alwaysBtn.textContent = wpAlwaysShow ? "On" : "Off";
-      alwaysBtn.classList.toggle("active", wpAlwaysShow);
+      const coverBtn = document.getElementById("wpCoverLabelBtn");
+      coverBtn.textContent = wpShowCoverOnDisc ? "On" : "Off";
+      coverBtn.classList.toggle("active", wpShowCoverOnDisc);
 
       const grid = document.getElementById("wpGrid");
       grid.innerHTML = "";
@@ -1663,11 +1711,7 @@
       });
     }
 
-    // --- Custom Playlists Logic ---
-    function savePlaylists() {
-      localStorage.setItem("mtitu_playlists", JSON.stringify(playlists));
-    }
-
+    function savePlaylists() { localStorage.setItem("mtitu_playlists", JSON.stringify(playlists)); }
     function createPlaylist(name) {
       const clean = name.trim();
       if (!clean) return null;
@@ -1676,16 +1720,12 @@
       savePlaylists();
       return pl;
     }
-
     function addTrackToPlaylist(plId, trackId) {
       const pl = playlists.find((p) => p.id === plId);
-      if (!pl) return;
-      if (!pl.trackIds.includes(trackId)) {
-        pl.trackIds.push(trackId);
-        savePlaylists();
-      }
+      if (!pl || pl.trackIds.includes(trackId)) return;
+      pl.trackIds.push(trackId);
+      savePlaylists();
     }
-
     function removeTrackFromPlaylist(plId, trackId) {
       const pl = playlists.find((p) => p.id === plId);
       if (!pl) return;
@@ -1719,10 +1759,7 @@
           btn.className = "sheet-item";
           const already = pl.trackIds.includes(trackId);
           btn.innerHTML = `🎶 <b>${escapeHtml(pl.name)}</b> <span style="margin-left:auto;color:var(--text-muted);font-size:0.8rem;">${already ? "✓ Added" : `${pl.trackIds.length} songs`}</span>`;
-          btn.addEventListener("click", () => {
-            addTrackToPlaylist(pl.id, trackId);
-            pickPlModal.classList.remove("open");
-          });
+          btn.addEventListener("click", () => { addTrackToPlaylist(pl.id, trackId); pickPlModal.classList.remove("open"); });
           listEl.appendChild(btn);
         });
       }
@@ -1741,17 +1778,14 @@
       document.getElementById("addSongsPlTitle").textContent = `Add to "${pl.name}"`;
       const listEl = document.getElementById("addSongsPlList");
       listEl.innerHTML = "";
-      tracks.forEach((t) => {
+      tracks.slice(0, 120).forEach((t) => {
         const added = pl.trackIds.includes(t.id);
         const btn = document.createElement("button");
         btn.className = "sheet-item";
         btn.innerHTML = `<span style="color:${added ? "var(--accent)" : "#777"};">${added ? "✓" : "+"}</span> <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.title)} — ${escapeHtml(t.artist)}</span>`;
         btn.addEventListener("click", () => {
-          if (pl.trackIds.includes(t.id)) {
-            pl.trackIds = pl.trackIds.filter((id) => id !== t.id);
-          } else {
-            pl.trackIds.push(t.id);
-          }
+          if (pl.trackIds.includes(t.id)) pl.trackIds = pl.trackIds.filter((id) => id !== t.id);
+          else pl.trackIds.push(t.id);
           savePlaylists();
           openAddSongsToPlModal(plId);
           render();
@@ -1761,7 +1795,6 @@
       addSongsPlModal.classList.add("open");
     }
 
-    // --- ID3v2 Metadata Parser ---
     async function parseAudioMetadata(file) {
       const fallback = parseFilename(file.name);
       const result = { title: fallback.title, artist: fallback.artist, album: "Offline Singles", artBlob: null, lyrics: "" };
@@ -1825,7 +1858,7 @@
     }
 
     function parseFilename(name) {
-      const clean = name.replace(/\.[^/.]+$/, "");
+      const clean = cleanDisplayText(name.replace(/\.[^/.]+$/, ""));
       if (clean.includes(" - ")) {
         const [artist, ...rest] = clean.split(" - ");
         return { artist: artist.trim(), title: rest.join(" - ").trim() };
@@ -1838,7 +1871,6 @@
         (f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|flac|aac|wma|opus)$/i.test(f.name)
       );
       if (!audioFiles.length) return;
-
       const wasEmpty = tracks.length === 0;
       let firstNewId = null;
 
@@ -1852,7 +1884,7 @@
 
         const track = {
           id, isNative: false, fileName: file.name, size: file.size,
-          title: meta.title, artist: meta.artist, album: meta.album, folder: folderName,
+          title: cleanDisplayText(meta.title), artist: cleanDisplayText(meta.artist), album: cleanDisplayText(meta.album), folder: folderName,
           favorite: false, lyrics: meta.lyrics, gradient: gradients[(tracks.length + i) % gradients.length],
           artBlob: meta.artBlob, artUrl: meta.artBlob ? URL.createObjectURL(meta.artBlob) : null,
           file, url: URL.createObjectURL(file), addedAt: Date.now() + i
@@ -1942,26 +1974,11 @@
       contentScroll.innerHTML = "";
       contentScroll.classList.toggle("select-mode", selectMode);
 
-      if (activeTab === "home") {
-        subHeader.style.display = "none";
-        renderHomepage();
-        return;
-      }
-
-      if (activeTab === "playlists") {
-        subHeader.style.display = "none";
-        renderPlaylistsView();
-        return;
-      }
+      if (activeTab === "home") { subHeader.style.display = "none"; renderHomepage(); return; }
+      if (activeTab === "playlists") { subHeader.style.display = "none"; renderPlaylistsView(); return; }
 
       subHeader.style.display = "flex";
-
-      if (tracks.length === 0) {
-        songCountLabel.textContent = "0 songs";
-        renderEmptyState();
-        return;
-      }
-
+      if (tracks.length === 0) { songCountLabel.textContent = "0 songs"; renderEmptyState(); return; }
       if ((activeTab === "folders" || activeTab === "albums") && !activeGroupFilter && !searchInput.value.trim()) {
         renderGroupCards(activeTab === "folders" ? "folder" : "album");
         return;
@@ -1973,7 +1990,7 @@
       if (activeGroupFilter) {
         const backBtn = document.createElement("button");
         backBtn.className = "back-chip";
-        backBtn.style.margin = "4px 20px 10px";
+        backBtn.style.margin = "4px 16px 10px";
         backBtn.textContent = `← ${activeGroupFilter.value}`;
         backBtn.addEventListener("click", () => { activeGroupFilter = null; render(); });
         contentScroll.appendChild(backBtn);
@@ -1986,8 +2003,7 @@
         contentScroll.appendChild(emptyMsg);
         return;
       }
-
-      list.forEach((track) => contentScroll.appendChild(createTrackRow(track)));
+      list.slice(0, 300).forEach((track) => contentScroll.appendChild(createTrackRow(track)));
     }
 
     function renderPlaylistsView() {
@@ -2008,9 +2024,7 @@
         `;
         bar.querySelector("#plBackBtn").addEventListener("click", () => { activePlaylistId = null; render(); });
         bar.querySelector("#plAddSongsBtn").addEventListener("click", () => openAddSongsToPlModal(pl.id));
-        bar.querySelector("#plPlayAllBtn").addEventListener("click", () => {
-          if (plTracks.length) loadTrackById(plTracks[0].id, true);
-        });
+        bar.querySelector("#plPlayAllBtn").addEventListener("click", () => { if (plTracks.length) loadTrackById(plTracks[0].id, true); });
         bar.querySelector("#plDeleteBtn").addEventListener("click", () => {
           playlists = playlists.filter((p) => p.id !== pl.id);
           savePlaylists();
@@ -2020,7 +2034,7 @@
         contentScroll.appendChild(bar);
 
         const headerTitle = document.createElement("div");
-        headerTitle.style.cssText = "padding:0 20px 10px;font-weight:800;font-size:1.15rem;";
+        headerTitle.style.cssText = "padding:0 16px 10px;font-weight:800;font-size:1.15rem;";
         headerTitle.textContent = `${pl.name} (${plTracks.length})`;
         contentScroll.appendChild(headerTitle);
 
@@ -2116,7 +2130,7 @@
       if (tracks.length === 0 && !isScanning) {
         contentScroll.appendChild(wrap);
         const emptyWrap = document.createElement("div");
-        emptyWrap.style.padding = "0 20px";
+        emptyWrap.style.padding = "0 16px";
         emptyWrap.appendChild(buildEmptyStateCard());
         contentScroll.appendChild(emptyWrap);
         return;
@@ -2127,19 +2141,19 @@
       quickGrid.innerHTML = `
         <div class="quick-tile" data-go="playlists">
           <div class="quick-icon">🎶</div>
-          <div><div class="quick-label">Playlists</div><div class="quick-count">${playlists.length} custom</div></div>
+          <div class="quick-text"><div class="quick-label">Playlists</div><div class="quick-count">${playlists.length} custom</div></div>
         </div>
         <div class="quick-tile" data-go="foryou">
           <div class="quick-icon">♥</div>
-          <div><div class="quick-label">Favorites</div><div class="quick-count">${favCount} songs</div></div>
+          <div class="quick-text"><div class="quick-label">Favorites</div><div class="quick-count">${favCount} songs</div></div>
         </div>
         <div class="quick-tile" data-go="songs">
           <div class="quick-icon">🎵</div>
-          <div><div class="quick-label">All Songs</div><div class="quick-count">${tracks.length} tracks</div></div>
+          <div class="quick-text"><div class="quick-label">All Songs</div><div class="quick-count">${tracks.length} tracks</div></div>
         </div>
         <div class="quick-tile" data-go="albums">
           <div class="quick-icon">💿</div>
-          <div><div class="quick-label">Albums</div><div class="quick-count">${albumsCount} albums</div></div>
+          <div class="quick-text"><div class="quick-label">Albums</div><div class="quick-count">${albumsCount} albums</div></div>
         </div>
       `;
       quickGrid.querySelectorAll(".quick-tile").forEach((tile) => {
@@ -2307,7 +2321,7 @@
 
     function renderEmptyState() {
       const wrap = document.createElement("div");
-      wrap.style.padding = "0 20px";
+      wrap.style.padding = "0 16px";
       wrap.appendChild(buildEmptyStateCard());
       contentScroll.appendChild(wrap);
     }
@@ -2348,7 +2362,6 @@
       eqNodes.forEach((node, idx) => { node.gain.value = eqEnabled ? eqGains[idx] : 0; });
       const active = eqEnabled && eqGains.some((g) => g !== 0);
       npEqBtn.classList.toggle("active", active);
-      topEqBtn.classList.toggle("active", active);
     }
 
     function renderEQModal() {
@@ -2399,7 +2412,7 @@
       applyEQGains();
       renderEQModal();
     });
-    [topEqBtn, npEqBtn].forEach((btn) => btn.addEventListener("click", () => { renderEQModal(); eqModal.classList.add("open"); }));
+    npEqBtn.addEventListener("click", () => { renderEQModal(); eqModal.classList.add("open"); });
 
     sleepTimerBadge.addEventListener("click", () => timerModal.classList.add("open"));
     timerGrid.addEventListener("click", (e) => {
@@ -2565,11 +2578,8 @@
         localStorage.setItem("mtitu_recent", JSON.stringify(recentIds));
       }
 
-      if (changed && wpAutoChange) {
-        advanceWallpaper();
-      } else {
-        applyStageWallpaper();
-      }
+      if (changed && wpAutoChange) advanceWallpaper();
+      else applyStageWallpaper();
 
       npTitle.textContent = track.title;
       npArtist.textContent = track.artist;
@@ -2577,21 +2587,15 @@
       miniArtist.textContent = track.artist;
       miniPlayer.classList.remove("hidden");
 
-      if (track.artUrl) {
-        miniArt.innerHTML = `<img src="${track.artUrl}" alt="" />`;
-      } else {
-        miniArt.innerHTML = `<div class="art-fallback" style="background:${track.gradient}">${escapeHtml((track.title[0] || "M").toUpperCase())}</div>`;
-      }
+      if (track.artUrl) miniArt.innerHTML = `<img src="${track.artUrl}" alt="" />`;
+      else miniArt.innerHTML = `<div class="art-fallback" style="background:${track.gradient}">${escapeHtml((track.title[0] || "M").toUpperCase())}</div>`;
 
       updateFavButton(track.favorite);
       renderLyricsForCurrentTrack();
       updateMediaSession(track);
       render();
       if (autoPlay) playAudio();
-      else {
-        syncPlayIcons();
-        syncWidgetState();
-      }
+      else { syncPlayIcons(); syncWidgetState(); }
     }
 
     function playAudio() {
@@ -2617,6 +2621,7 @@
       const playSvg = `<path d="M8 5v14l11-7z"/>`;
       playIconSvg.innerHTML = audio.paused ? playSvg : pauseSvg;
       miniPlaySvg.innerHTML = audio.paused ? playSvg : pauseSvg;
+      santuriDisc.classList.toggle("spinning", !audio.paused);
     }
 
     playPauseBtn.addEventListener("click", () => (audio.paused ? playAudio() : pauseAudio()));
@@ -2749,7 +2754,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const count = dataArray.length, bw = (canvas.width / count) * 0.72, gap = (canvas.width / count) * 0.28;
       for (let i = 0; i < count; i++) {
-        const bh = (dataArray[i] / 255) * (canvas.height * 0.52);
+        const bh = (dataArray[i] / 255) * (canvas.height * 0.45);
         ctx.fillStyle = "rgba(240, 78, 35, 0.85)";
         ctx.fillRect(i * (bw + gap), canvas.height - bh, bw, bh);
       }
@@ -2855,4 +2860,3 @@
   </script>
 </body>
 </html>
-```
