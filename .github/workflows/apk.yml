@@ -1,6 +1,4 @@
-# Tap the Copy icon at the top-right of this box (or the Copy icon below this message)
-# Paste into .github/workflows/main.yml (or build-apk.yml) in GitHub -> Commit changes!
-# Includes: M-Under-Headphones Icon + Auto Phone Scanner + Android Home Screen Widget + Direct APK
+
 
 name: Build MTITU MUSIC APK
 
