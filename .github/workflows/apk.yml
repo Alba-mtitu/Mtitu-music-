@@ -1,3 +1,7 @@
+# Tap the Copy icon at the top-right of this box (or the Copy icon below this message)
+# Paste into .github/workflows/main.yml (or build-apk.yml) in GitHub -> Commit changes!
+# Includes: Custom "M under Headphones" App Icon + Auto Phone Scanner + Direct APK Download
+
 name: Build MTITU MUSIC APK
 
 on:
@@ -30,7 +34,82 @@ jobs:
           echo '{"appId":"com.mtitu.music","appName":"MTITU MUSIC","webDir":"www"}' > capacitor.config.json
           npx cap add android
 
-      - name: Add Android Audio Permissions
+      - name: Add Custom M-Under-Headphones App Icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+
+          cat << 'EOF' > android/app/src/main/res/drawable/mtitu_icon_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#110F0E"
+                  android:pathData="M0,0h108v108h-108z" />
+              <path
+                  android:fillColor="#261610"
+                  android:pathData="M54,54m-42,0a42,42 0,1 1,84 0a42,42 0,1 1,-84 0" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/mtitu_icon_fg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="5.5"
+                  android:strokeLineCap="round"
+                  android:pathData="M30,55 C30,30 78,30 78,55" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#F04E23"
+                  android:strokeWidth="2.5"
+                  android:strokeLineCap="round"
+                  android:pathData="M36,44 C41,33 67,33 72,44" />
+              <path
+                  android:fillColor="#F04E23"
+                  android:pathData="M29.5,48 A4.5,4.5 0 0,1 34,52.5 L34,65.5 A4.5,4.5 0 0,1 29.5,70 A4.5,4.5 0 0,1 25,65.5 L25,52.5 A4.5,4.5 0 0,1 29.5,48 Z" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M33.5,51.5 L36.5,51.5 L36.5,66.5 L33.5,66.5 Z" />
+              <path
+                  android:fillColor="#F04E23"
+                  android:pathData="M78.5,48 A4.5,4.5 0 0,1 83,52.5 L83,65.5 A4.5,4.5 0 0,1 78.5,70 A4.5,4.5 0 0,1 74,65.5 L74,52.5 A4.5,4.5 0 0,1 78.5,48 Z" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M71.5,51.5 L74.5,51.5 L74.5,66.5 L71.5,66.5 Z" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="5.8"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:pathData="M42,74 L42,51 L54,64 L66,51 L66,74" />
+              <path
+                  android:fillColor="#F04E23"
+                  android:pathData="M54,75m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/mtitu_icon_bg" />
+              <foreground android:drawable="@drawable/mtitu_icon_fg" />
+              <monochrome android:drawable="@drawable/mtitu_icon_fg" />
+          </adaptive-icon>
+          EOF
+
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+      - name: Add Native Audio Scanner Plugin & Permissions
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
@@ -43,6 +122,170 @@ jobs:
           open(p, "w").write(s)
           '
 
+          cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MtituScannerPlugin.java
+          package com.mtitu.music;
+
+          import android.Manifest;
+          import android.content.ContentResolver;
+          import android.content.ContentUris;
+          import android.database.Cursor;
+          import android.graphics.Bitmap;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.provider.MediaStore;
+          import android.util.Size;
+
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.util.HashMap;
+          import java.util.Map;
+
+          @CapacitorPlugin(
+              name = "MtituScanner",
+              permissions = {
+                  @Permission(alias = "audio33", strings = { Manifest.permission.READ_MEDIA_AUDIO }),
+                  @Permission(alias = "audioLegacy", strings = { Manifest.permission.READ_EXTERNAL_STORAGE })
+              }
+          )
+          public class MtituScannerPlugin extends Plugin {
+
+              @PluginMethod
+              public void scanAudio(PluginCall call) {
+                  String alias = Build.VERSION.SDK_INT >= 33 ? "audio33" : "audioLegacy";
+                  if (getPermissionState(alias) != PermissionState.GRANTED) {
+                      requestPermissionForAlias(alias, call, "audioPermsCallback");
+                      return;
+                  }
+                  performScan(call);
+              }
+
+              @PermissionCallback
+              private void audioPermsCallback(PluginCall call) {
+                  String alias = Build.VERSION.SDK_INT >= 33 ? "audio33" : "audioLegacy";
+                  if (getPermissionState(alias) == PermissionState.GRANTED) {
+                      performScan(call);
+                  } else {
+                      call.reject("Audio storage permission denied");
+                  }
+              }
+
+              private void performScan(PluginCall call) {
+                  new Thread(() -> {
+                      JSArray songs = new JSArray();
+                      ContentResolver resolver = getContext().getContentResolver();
+                      Map<Long, String> artCache = new HashMap<>();
+
+                      String[] projection = {
+                          MediaStore.Audio.Media._ID,
+                          MediaStore.Audio.Media.TITLE,
+                          MediaStore.Audio.Media.ARTIST,
+                          MediaStore.Audio.Media.ALBUM,
+                          MediaStore.Audio.Media.ALBUM_ID,
+                          MediaStore.Audio.Media.DATA,
+                          MediaStore.Audio.Media.DURATION,
+                          MediaStore.Audio.Media.DATE_ADDED,
+                          MediaStore.Audio.Media.SIZE
+                      };
+
+                      String selection = MediaStore.Audio.Media.DURATION + " >= 5000";
+                      String sortOrder = MediaStore.Audio.Media.DATE_ADDED + " DESC";
+
+                      try (Cursor cursor = resolver.query(
+                              MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                              projection,
+                              selection,
+                              null,
+                              sortOrder)) {
+
+                          if (cursor != null) {
+                              int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+                              int artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
+                              int albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM);
+                              int albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID);
+                              int dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA);
+                              int dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED);
+                              int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
+
+                              while (cursor.moveToNext()) {
+                                  String path = cursor.getString(dataCol);
+                                  if (path == null) continue;
+                                  File f = new File(path);
+                                  if (!f.exists()) continue;
+
+                                  long albumId = cursor.getLong(albumIdCol);
+                                  String artPath = null;
+
+                                  if (albumId > 0) {
+                                      if (artCache.containsKey(albumId)) {
+                                          artPath = artCache.get(albumId);
+                                      } else {
+                                          File artFile = new File(getContext().getCacheDir(), "mtitu_art_" + albumId + ".jpg");
+                                          if (artFile.exists()) {
+                                              artPath = artFile.getAbsolutePath();
+                                          } else if (Build.VERSION.SDK_INT >= 29) {
+                                              try {
+                                                  Uri albumUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, albumId);
+                                                  Bitmap bmp = resolver.loadThumbnail(albumUri, new Size(256, 256), null);
+                                                  try (FileOutputStream fos = new FileOutputStream(artFile)) {
+                                                      bmp.compress(Bitmap.CompressFormat.JPEG, 82, fos);
+                                                  }
+                                                  artPath = artFile.getAbsolutePath();
+                                              } catch (Exception ignored) {}
+                                          }
+                                          artCache.put(albumId, artPath);
+                                      }
+                                  }
+
+                                  JSObject song = new JSObject();
+                                  song.put("path", path);
+                                  song.put("title", cursor.getString(titleCol));
+                                  song.put("artist", cursor.getString(artistCol));
+                                  song.put("album", cursor.getString(albumCol));
+                                  song.put("folder", f.getParentFile() != null ? f.getParentFile().getName() : "Music");
+                                  song.put("dateAdded", cursor.getLong(dateCol) * 1000L);
+                                  song.put("size", cursor.getLong(sizeCol));
+                                  if (artPath != null) song.put("artPath", artPath);
+                                  songs.put(song);
+                              }
+                          }
+                      } catch (Exception e) {
+                          call.reject("Scan failed: " + e.getMessage());
+                          return;
+                      }
+
+                      JSObject res = new JSObject();
+                      res.put("songs", songs);
+                      call.resolve(res);
+                  }).start();
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MainActivity.java
+          package com.mtitu.music;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(MtituScannerPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
       - name: Sync & Build APK
         run: |
           npx cap sync android
@@ -51,7 +294,7 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: MTITU-MUSIC-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
