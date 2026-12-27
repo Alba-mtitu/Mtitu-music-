@@ -1,6 +1,6 @@
 # Tap the Copy icon at the top-right of this box (or the Copy icon below this message)
 # Paste into .github/workflows/main.yml (or build-apk.yml) in GitHub -> Commit changes!
-# Includes: Custom "M under Headphones" App Icon + Auto Phone Scanner + Direct APK Download
+# Includes: M-Under-Headphones Icon + Auto Phone Scanner + Android Home Screen Widget + Direct APK
 
 name: Build MTITU MUSIC APK
 
@@ -34,9 +34,9 @@ jobs:
           echo '{"appId":"com.mtitu.music","appName":"MTITU MUSIC","webDir":"www"}' > capacitor.config.json
           npx cap add android
 
-      - name: Add Custom M-Under-Headphones App Icon
+      - name: Add Custom M-Under-Headphones Icon & Widget Resources
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/layout android/app/src/main/res/xml
 
           cat << 'EOF' > android/app/src/main/res/drawable/mtitu_icon_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -75,13 +75,13 @@ jobs:
                   android:pathData="M36,44 C41,33 67,33 72,44" />
               <path
                   android:fillColor="#F04E23"
-                  android:pathData="M29.5,48 A4.5,4.5 0 0,1 34,52.5 L34,65.5 A4.5,4.5 0 0,1 29.5,70 A4.5,4.5 0 0,1 25,65.5 L25,52.5 A4.5,4.5 0 0,1 29.5,48 Z" />
+                  android:pathData="M29.5,48 A4.5,4.5 0,0 1,34 52.5 L34,65.5 A4.5,4.5 0,0 1,29.5 70 A4.5,4.5 0,0 1,25 65.5 L25,52.5 A4.5,4.5 0,0 1,29.5 48 Z" />
               <path
                   android:fillColor="#FFFFFF"
                   android:pathData="M33.5,51.5 L36.5,51.5 L36.5,66.5 L33.5,66.5 Z" />
               <path
                   android:fillColor="#F04E23"
-                  android:pathData="M78.5,48 A4.5,4.5 0 0,1 83,52.5 L83,65.5 A4.5,4.5 0 0,1 78.5,70 A4.5,4.5 0 0,1 74,65.5 L74,52.5 A4.5,4.5 0 0,1 78.5,48 Z" />
+                  android:pathData="M78.5,48 A4.5,4.5 0,0 1,83 52.5 L83,65.5 A4.5,4.5 0,0 1,78.5 70 A4.5,4.5 0,0 1,74 65.5 L74,52.5 A4.5,4.5 0,0 1,78.5 48 Z" />
               <path
                   android:fillColor="#FFFFFF"
                   android:pathData="M71.5,51.5 L74.5,51.5 L74.5,66.5 L71.5,66.5 Z" />
@@ -109,7 +109,140 @@ jobs:
 
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-      - name: Add Native Audio Scanner Plugin & Permissions
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#EB1A1918" />
+              <corners android:radius="18dp" />
+              <stroke android:width="1dp" android:color="#4DF04E23" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_badge_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F04E23" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_widget_prev.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M6,6h2v12H6zM9.5,12l8.5,6V6z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_widget_play.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M8,5v14l11,-7z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_widget_pause.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M6,5h4v14H6zM14,5h4v14h-4z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_widget_next.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/widget_mtitu.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widgetRoot"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:gravity="center_vertical"
+              android:orientation="horizontal"
+              android:padding="12dp">
+
+              <TextView
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:background="@drawable/widget_badge_bg"
+                  android:gravity="center"
+                  android:text="M"
+                  android:textColor="#FFFFFF"
+                  android:textSize="18sp"
+                  android:textStyle="bold" />
+
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_marginStart="12dp"
+                  android:layout_marginEnd="8dp"
+                  android:layout_weight="1"
+                  android:orientation="vertical">
+
+                  <TextView
+                      android:id="@+id/widgetTitle"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="MTITU MUSIC"
+                      android:textColor="#FFFFFF"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/widgetArtist"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Tap to play offline music"
+                      android:textColor="#9E9A96"
+                      android:textSize="12sp" />
+              </LinearLayout>
+
+              <ImageButton
+                  android:id="@+id/widgetPrevBtn"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:background="@android:color/transparent"
+                  android:contentDescription="Previous"
+                  android:src="@drawable/ic_widget_prev" />
+
+              <ImageButton
+                  android:id="@+id/widgetPlayPauseBtn"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:layout_marginStart="2dp"
+                  android:layout_marginEnd="2dp"
+                  android:background="@drawable/widget_badge_bg"
+                  android:contentDescription="Play Pause"
+                  android:src="@drawable/ic_widget_play" />
+
+              <ImageButton
+                  android:id="@+id/widgetNextBtn"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:background="@android:color/transparent"
+                  android:contentDescription="Next"
+                  android:src="@drawable/ic_widget_next" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/mtitu_widget_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp"
+              android:minHeight="60dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="1"
+              android:updatePeriodMillis="0"
+              android:initialLayout="@layout/widget_mtitu"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen" />
+          EOF
+
+      - name: Add Native Audio Scanner, Widget Provider & Manifest
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
@@ -118,9 +251,97 @@ jobs:
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
           """
+          receiver = """        <receiver android:name="com.mtitu.music.MtituWidgetProvider" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="com.mtitu.music.WIDGET_PLAY_PAUSE" />
+                          <action android:name="com.mtitu.music.WIDGET_NEXT" />
+                          <action android:name="com.mtitu.music.WIDGET_PREV" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/mtitu_widget_info" />
+                  </receiver>
+              </application>"""
           s = s.replace("<application", perms + "<application", 1)
+          s = s.replace("</application>", receiver, 1)
           open(p, "w").write(s)
           '
+
+          cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MtituWidgetProvider.java
+          package com.mtitu.music;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+
+          public class MtituWidgetProvider extends AppWidgetProvider {
+
+              public static final String ACTION_PLAY_PAUSE = "com.mtitu.music.WIDGET_PLAY_PAUSE";
+              public static final String ACTION_NEXT = "com.mtitu.music.WIDGET_NEXT";
+              public static final String ACTION_PREV = "com.mtitu.music.WIDGET_PREV";
+
+              @Override
+              public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+                  for (int widgetId : appWidgetIds) {
+                      updateWidgetView(context, appWidgetManager, widgetId);
+                  }
+              }
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  super.onReceive(context, intent);
+                  String action = intent.getAction();
+                  if (ACTION_PLAY_PAUSE.equals(action)) {
+                      MtituScannerPlugin.dispatchWidgetAction("playPause");
+                  } else if (ACTION_NEXT.equals(action)) {
+                      MtituScannerPlugin.dispatchWidgetAction("next");
+                  } else if (ACTION_PREV.equals(action)) {
+                      MtituScannerPlugin.dispatchWidgetAction("prev");
+                  }
+              }
+
+              public static void updateAllWidgets(Context context) {
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+                  ComponentName cn = new ComponentName(context, MtituWidgetProvider.class);
+                  int[] ids = mgr.getAppWidgetIds(cn);
+                  for (int id : ids) {
+                      updateWidgetView(context, mgr, id);
+                  }
+              }
+
+              private static void updateWidgetView(Context context, AppWidgetManager mgr, int widgetId) {
+                  SharedPreferences prefs = context.getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE);
+                  String title = prefs.getString("title", "MTITU MUSIC");
+                  String artist = prefs.getString("artist", "Tap to play offline music");
+                  boolean isPlaying = prefs.getBoolean("isPlaying", false);
+
+                  RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_mtitu);
+                  views.setTextViewText(R.id.widgetTitle, title);
+                  views.setTextViewText(R.id.widgetArtist, artist);
+                  views.setImageViewResource(R.id.widgetPlayPauseBtn, isPlaying ? R.drawable.ic_widget_pause : R.drawable.ic_widget_play);
+
+                  Intent launchIntent = new Intent(context, MainActivity.class);
+                  PendingIntent openAppPending = PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  views.setOnClickPendingIntent(R.id.widgetRoot, openAppPending);
+
+                  views.setOnClickPendingIntent(R.id.widgetPrevBtn, getActionPending(context, ACTION_PREV, 1));
+                  views.setOnClickPendingIntent(R.id.widgetPlayPauseBtn, getActionPending(context, ACTION_PLAY_PAUSE, 2));
+                  views.setOnClickPendingIntent(R.id.widgetNextBtn, getActionPending(context, ACTION_NEXT, 3));
+
+                  mgr.updateAppWidget(widgetId, views);
+              }
+
+              private static PendingIntent getActionPending(Context context, String action, int reqCode) {
+                  Intent i = new Intent(context, MtituWidgetProvider.class);
+                  i.setAction(action);
+                  return PendingIntent.getBroadcast(context, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+          }
+          EOF
 
           cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MtituScannerPlugin.java
           package com.mtitu.music;
@@ -128,6 +349,8 @@ jobs:
           import android.Manifest;
           import android.content.ContentResolver;
           import android.content.ContentUris;
+          import android.content.Context;
+          import android.content.SharedPreferences;
           import android.database.Cursor;
           import android.graphics.Bitmap;
           import android.net.Uri;
@@ -158,6 +381,38 @@ jobs:
               }
           )
           public class MtituScannerPlugin extends Plugin {
+
+              private static MtituScannerPlugin instance;
+
+              @Override
+              public void load() {
+                  instance = this;
+              }
+
+              public static void dispatchWidgetAction(String action) {
+                  if (instance != null) {
+                      JSObject data = new JSObject();
+                      data.put("action", action);
+                      instance.notifyListeners("widgetAction", data);
+                  }
+              }
+
+              @PluginMethod
+              public void updateWidget(PluginCall call) {
+                  String title = call.getString("title", "MTITU MUSIC");
+                  String artist = call.getString("artist", "Tap to play offline music");
+                  boolean isPlaying = Boolean.TRUE.equals(call.getBoolean("isPlaying", false));
+
+                  SharedPreferences prefs = getContext().getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE);
+                  prefs.edit()
+                      .putString("title", title)
+                      .putString("artist", artist)
+                      .putBoolean("isPlaying", isPlaying)
+                      .apply();
+
+                  MtituWidgetProvider.updateAllWidgets(getContext());
+                  call.resolve();
+              }
 
               @PluginMethod
               public void scanAudio(PluginCall call) {
