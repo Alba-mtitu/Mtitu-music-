@@ -1,18 +1,23 @@
 
 <!DOCTYPE html>
 <!--
-  MTITU MUSIC - PLAY STORE READY + NOTIFICATION BAR & LOCK SCREEN PLAYER
-  (Hii ni code kamili ya www/index.html ambayo ilikatika kwenye meseji iliyopita!)
-
+  MTITU MUSIC - ANDROID + IPHONE (PWA) READY!
   HATUA YA 1 (www/index.html):
-  1. Bonyeza Copy chini ya meseji hii, paste kwenye www/index.html kule GitHub.
+  1. Bonyeza Copy chini ya meseji hii -> fungua www/index.html kule GitHub -> Edit -> Select All & Paste.
   2. Futa mstari wa kwanza (```html) na mstari wa mwisho (```) kisha Commit changes.
-  3. Ukimaliza, niandikie "Step 2" nikutumie YAML ya Play Store (.aab + Signed APK + Notification/Lock Screen Service + targetSdk 36)!
+  3. Ukimaliza, niandikie "Step 2" nikutumie YAML ya kuwasha iPhone Web App (GitHub Pages + Icon ya M chini ya Headphones)!
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MTITU MUSIC" />
+  <meta name="theme-color" content="#100f0e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>MTITU MUSIC • Offline Audio Player</title>
   <style>
     :root {
@@ -26,6 +31,7 @@
       --text-main: #f5f5f5;
       --text-muted: #8e8b88;
       --border: #2a2725;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -41,6 +47,7 @@
       background: #070707;
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
     }
@@ -49,6 +56,7 @@
       width: 100%;
       max-width: 1140px;
       min-height: 100vh;
+      min-height: 100dvh;
       background: radial-gradient(circle at 20% 0%, #241b17 0%, var(--bg-base) 42%);
       display: grid;
       grid-template-columns: 1fr;
@@ -62,6 +70,7 @@
         border-left: 1px solid var(--border);
         border-right: 1px solid var(--border);
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
       }
     }
@@ -70,6 +79,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       position: relative;
     }
@@ -78,7 +88,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 16px 10px;
+      padding: calc(14px + var(--safe-top)) 16px 10px;
       flex-shrink: 0;
       gap: 6px;
     }
@@ -220,7 +230,8 @@
     .content-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 4px 0 115px;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 calc(115px + var(--safe-bottom));
     }
     @media (min-width: 900px) { .content-scroll { padding-bottom: 24px; } }
     .content-scroll::-webkit-scrollbar { width: 5px; }
@@ -231,6 +242,19 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .ios-install-card {
+      background: linear-gradient(135deg, #1b2838, #161b24);
+      border: 1px solid #2b4566;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      line-height: 1.4;
     }
 
     .hero-card {
@@ -509,6 +533,7 @@
       bottom: calc(10px + var(--safe-bottom));
       background: rgba(30, 28, 27, 0.95);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid #332f2c;
       border-radius: 14px;
       padding: 8px 12px;
@@ -536,8 +561,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px 24px;
+      padding: calc(16px + var(--safe-top)) 24px 20px;
       height: 100vh;
+      height: 100dvh;
     }
 
     @media (max-width: 899px) {
@@ -548,7 +574,7 @@
         border-left: none;
         transform: translateY(105%);
         transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        padding: 18px 20px calc(20px + var(--safe-bottom));
+        padding: calc(16px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
       }
       .now-playing-pane.open { transform: translateY(0); }
     }
@@ -688,6 +714,7 @@
       z-index: 7;
       background: rgba(16, 15, 14, 0.94);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: none;
       flex-direction: column;
       padding: 14px;
@@ -918,7 +945,7 @@
         </div>
       </header>
 
-      <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.wma,.opus" multiple hidden />
       <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
       <input type="file" id="lrcInput" accept=".lrc,.txt" hidden />
       <input type="file" id="wpInput" accept="image/*" multiple hidden />
@@ -1090,7 +1117,7 @@
         <button class="chip-btn" data-close="importModal">Close</button>
       </div>
       <button class="sheet-item" id="sheetScanDeviceBtn" style="display:none;">📱 Scan Phone Storage Automatically</button>
-      <button class="sheet-item" id="sheetAddFilesBtn">🎵 Select Audio Files Manually</button>
+      <button class="sheet-item" id="sheetAddFilesBtn">🎵 Select Audio Files (Files / iCloud)</button>
       <button class="sheet-item" id="sheetAddFolderBtn">📁 Import Folder (Desktop)</button>
     </div>
   </div>
@@ -1157,7 +1184,7 @@
         <span>Show album cover on Santuri center</span>
         <button class="chip-btn active" id="wpCoverLabelBtn">On</button>
       </div>
-      <button class="cta-btn" id="addWpPhotoBtn" style="width:100%;margin-top:8px;">🖼 Add Photos from Phone Gallery</button>
+      <button class="cta-btn" id="addWpPhotoBtn" style="width:100%;margin-top:8px;">🖼 Add Photos from Gallery</button>
       <div class="wp-grid" id="wpGrid"></div>
     </div>
   </div>
@@ -1221,7 +1248,7 @@
     </div>
   </div>
 
-  <audio id="audio"></audio>
+  <audio id="audio" playsinline></audio>
 
   <script>
     Array.from(document.body.childNodes).forEach((n) => {
@@ -1405,12 +1432,18 @@
       return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MtituScanner);
     }
 
+    function isIOSNotInstalled() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      return isIOS && !isStandalone && !localStorage.getItem("mtitu_ios_hint_dismissed");
+    }
+
     function cleanDisplayText(str) {
       if (!str) return "";
       return String(str).replace(/_/g, " ").replace(/\s+/g, " ").trim();
     }
 
-    // --- Sync Android Notification Bar, Lock Screen & Home Widget ---
     function syncSystemMedia(force = false) {
       const now = Date.now();
       if (!force && now - lastNotifSyncMs < 1800) return;
@@ -2103,6 +2136,20 @@
       const wrap = document.createElement("div");
       wrap.className = "home-wrap";
 
+      if (isIOSNotInstalled()) {
+        const iosTip = document.createElement("div");
+        iosTip.className = "ios-install-card";
+        iosTip.innerHTML = `
+          <div>🍏 <b>Install on iPhone:</b> Tap Safari's <b>Share (↑)</b> button → <b>Add to Home Screen</b> to use MTITU MUSIC offline!</div>
+          <button class="chip-btn" id="dismissIosHint" style="padding:4px 8px;">✕</button>
+        `;
+        iosTip.querySelector("#dismissIosHint").addEventListener("click", () => {
+          localStorage.setItem("mtitu_ios_hint_dismissed", "1");
+          render();
+        });
+        wrap.appendChild(iosTip);
+      }
+
       const albumsCount = new Set(tracks.map((t) => t.album)).size;
       const favCount = tracks.filter((t) => t.favorite).length;
 
@@ -2315,7 +2362,7 @@
           <span class="format-pill">.WMA</span><span class="format-pill">.OPUS</span>
         </div>
         <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:16px;">
-          ${hasNativeScanner() ? "Tap Scan Phone to find all audio files on your device." : "Select local audio files to start listening offline."}
+          ${hasNativeScanner() ? "Tap Scan Phone to find all audio files on your device." : "Select audio files from your Files app or iCloud Drive—they stay saved offline!"}
         </p>
         <div class="cta-row">
           ${hasNativeScanner() ? `<button class="cta-btn" id="emptyScanBtn">📱 Scan Phone Music</button>` : ""}
@@ -2342,29 +2389,35 @@
     }
 
     function setupAudioGraph() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        dataArray = new Uint8Array(analyser.frequencyBinCount);
-        eqNodes = EQ_BANDS.map((band) => {
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = band.type;
-          filter.frequency.value = band.freq;
-          filter.Q.value = 1.0;
-          return filter;
-        });
-        applyEQGains();
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+          eqNodes = EQ_BANDS.map((band) => {
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = band.type;
+            filter.frequency.value = band.freq;
+            filter.Q.value = 1.0;
+            return filter;
+          });
+          applyEQGains();
+        }
+        if (!sourceCreated) {
+          const src = audioCtx.createMediaElementSource(audio);
+          let prev = src;
+          eqNodes.forEach((n) => { prev.connect(n); prev = n; });
+          prev.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          sourceCreated = true;
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {
+        console.warn("Web Audio fallback:", e);
       }
-      if (!sourceCreated) {
-        const src = audioCtx.createMediaElementSource(audio);
-        let prev = src;
-        eqNodes.forEach((n) => { prev.connect(n); prev = n; });
-        prev.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        sourceCreated = true;
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
     function applyEQGains() {
@@ -2611,7 +2664,7 @@
       if (!tracks.length) return;
       if (!currentTrackId) return loadTrackById(tracks[0].id, true);
       setupAudioGraph();
-      audio.play();
+      audio.play().catch(() => {});
       syncPlayIcons();
       syncSystemMedia(true);
       render();
@@ -2764,7 +2817,7 @@
     collapseNpBtn.addEventListener("click", () => nowPlayingPane.classList.remove("open"));
 
     function drawVisualizer() {
-      if (audio.paused || stageMode !== "viz") return;
+      if (audio.paused || stageMode !== "viz" || !analyser) return;
       requestAnimationFrame(drawVisualizer);
       canvas.width = canvas.clientWidth;
       canvas.height = canvas.clientHeight;
@@ -2865,6 +2918,10 @@
         navigator.mediaSession.setActionHandler("nexttrack", playNext);
         navigator.mediaSession.setActionHandler("seekto", (d) => { if (d.seekTime != null) audio.currentTime = d.seekTime; });
       }
+    }
+
+    if ("serviceWorker" in navigator && !hasNativeScanner() && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     applyEQGains();
