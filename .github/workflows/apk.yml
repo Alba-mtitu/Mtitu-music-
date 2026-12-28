@@ -1,14 +1,4 @@
-# HATUA YA 2 (KAMILI): NOTIFICATION BAR + LOCK SCREEN + AUTO-THUMBNAILS + PLAY STORE (.aab & Signed APK)
-# Meseji iliyopita ilikatika mwishoni—hii hapa YAML KAMILI na fupi isiyokatika!
-#
-# JINSI YA KUTUMIA:
-# 1. Hakikisha www/index.html tayari ina code mpya tuliyoweka kwenye hatua ya 1.
-# 2. Bonyeza Copy chini ya meseji hii -> fungua .github/workflows/main.yml (au build-apk.yml) kule GitHub.
-# 3. Paste code zote, FUTA mstari wa kwanza (```yaml) na mstari wa mwisho (```), kisha Commit changes!
-# 4. Baada ya dakika ~4 kwenye Actions -> Artifacts utapata:
-#    - app-release.aab  (Ya ku-upload Google Play Store!)
-#    - app-release.apk  (Install kwenye simu yako ujaribu Notification Bar & Lock Screen!)
-#    - mtitu-keystore-backup.txt (Hifadhi hii key salama kwa ajili ya updates za Play Store!)
+
 
 name: Build MTITU MUSIC Play Store Release
 
