@@ -1,0 +1,135 @@
+# HATUA YA 2: IPHONE WEB APP (PWA) + OFFLINE CACHE + ICON YA M CHINI YA HEADPHONES!
+#
+# JINSI YA KUTUMIA:
+# 1. Bonyeza Copy chini ya meseji hii.
+# 2. Kwenye repo lako GitHub (Chrome) -> Code -> Add file -> Create new file.
+# 3. Andika jina la faili:  .github/workflows/ios-web.yml
+# 4. Paste code zote, FUTA mstari wa kwanza (```yaml) na mstari wa mwisho (```), kisha Commit changes!
+# 5. Kisha nenda Settings -> Pages -> chini ya "Build and deployment" chagua Source: "GitHub Actions".
+# 6. Subiri dakika ~1 kwenye Actions -> link yako ya iPhone itakuwa tayari:
+#    https://alba-mtitu.github.io/Mtitu-music-/
+#
+# Kwa mwenye iPhone: Fungua hiyo link kwenye Safari -> Share (↑) -> Add to Home Screen!
+
+name: Deploy MTITU MUSIC for iPhone (PWA)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'www/**'
+      - '.github/workflows/ios-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy-ios-web:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate iPhone Icons, Manifest & Offline Service Worker
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+          cat << 'EOF' > /tmp/mtitu-icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+            <rect width="108" height="108" fill="#110F0E"/>
+            <circle cx="54" cy="54" r="42" fill="#261610"/>
+            <path d="M30,55 C30,30 78,30 78,55" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M36,44 C41,33 67,33 72,44" fill="none" stroke="#F04E23" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="25" y="48" width="9" height="22" rx="4.5" fill="#F04E23"/>
+            <rect x="33.5" y="51.5" width="3" height="15" fill="#FFFFFF"/>
+            <rect x="74" y="48" width="9" height="22" rx="4.5" fill="#F04E23"/>
+            <rect x="71.5" y="51.5" width="3" height="15" fill="#FFFFFF"/>
+            <path d="M42,74 L42,51 L54,64 L66,51 L66,74" fill="none" stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="54" cy="75" r="2.5" fill="#F04E23"/>
+          </svg>
+          EOF
+
+          rsvg-convert -w 180 -h 180 /tmp/mtitu-icon.svg -o www/icon-180.png
+          rsvg-convert -w 192 -h 192 /tmp/mtitu-icon.svg -o www/icon-192.png
+          rsvg-convert -w 512 -h 512 /tmp/mtitu-icon.svg -o www/icon-512.png
+
+          cat << 'EOF' > www/manifest.json
+          {
+            "name": "MTITU MUSIC",
+            "short_name": "MTITU",
+            "description": "Offline Audio Player with Santuri Disc & Equalizer",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "background_color": "#100f0e",
+            "theme_color": "#100f0e",
+            "icons": [
+              { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+              { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+            ]
+          }
+          EOF
+
+          cat << 'EOF' > www/sw.js
+          const CACHE_NAME = 'mtitu-music-v1';
+          const ASSETS = [
+            './',
+            './index.html',
+            './manifest.json',
+            './icon-180.png',
+            './icon-192.png',
+            './icon-512.png'
+          ];
+
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              caches.match(e.request).then((cached) => {
+                return cached || fetch(e.request).then((res) => {
+                  if (res && res.status === 200 && res.type === 'basic') {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                  }
+                  return res;
+                }).catch(() => caches.match('./index.html'));
+              })
+            );
+          });
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'www'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
