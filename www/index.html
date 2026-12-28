@@ -1,14 +1,13 @@
 
 <!DOCTYPE html>
 <!--
-  TIP: Tap the Copy icon INSIDE the top-right of this code box (not the bottom message Copy button)
-  so "```html" isn't included! Paste into www/index.html -> Commit changes.
+  MTITU MUSIC - PLAY STORE READY + NOTIFICATION BAR & LOCK SCREEN PLAYER
+  (Hii ni code kamili ya www/index.html ambayo ilikatika kwenye meseji iliyopita!)
 
-  FIXED & UPDATED:
-  1. Spinning Santuri (Vinyl) Disc in the center of the Dynamic Wallpaper square box!
-  2. Removed the Wallpaper button from the square box & moved it into Settings (top-right gear icon).
-  3. Fixed top bar icon fitting on narrow phones + cleaned up underscores (_) in song titles.
-  4. Auto-cleans stray "```html" text if it gets pasted by mistake.
+  HATUA YA 1 (www/index.html):
+  1. Bonyeza Copy chini ya meseji hii, paste kwenye www/index.html kule GitHub.
+  2. Futa mstari wa kwanza (```html) na mstari wa mwisho (```) kisha Commit changes.
+  3. Ukimaliza, niandikie "Step 2" nikutumie YAML ya Play Store (.aab + Signed APK + Notification/Lock Screen Service + targetSdk 36)!
 -->
 <html lang="en">
 <head>
@@ -577,7 +576,6 @@
     }
     .stage-tab.active { background: var(--accent); color: #fff; }
 
-    /* Square Box: Dynamic Wallpaper + Spinning Santuri Disc */
     .np-artwork-stage {
       position: relative;
       width: 100%;
@@ -611,7 +609,6 @@
       pointer-events: none;
     }
 
-    /* Spinning Santuri (Vinyl Record) Disc */
     .santuri-disc {
       position: relative;
       z-index: 3;
@@ -658,19 +655,8 @@
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
     }
 
-    .santuri-label img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .santuri-label-text {
-      font-weight: 900;
-      font-size: 1.55rem;
-      color: #ffffff;
-      letter-spacing: -0.5px;
-    }
+    .santuri-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .santuri-label-text { font-weight: 900; font-size: 1.55rem; color: #ffffff; letter-spacing: -0.5px; }
 
     .santuri-spindle {
       position: absolute;
@@ -992,7 +978,6 @@
         <button class="chip-btn" id="sleepTimerBadge" title="Sleep Timer">🌙 Timer</button>
       </div>
 
-      <!-- Clean Square Box: Dynamic Changing Wallpaper + Spinning Santuri Disc -->
       <div class="np-artwork-stage" id="npArtworkStage">
         <div class="np-wallpaper-layer" id="npWallpaperLayer"></div>
         <div class="np-wallpaper-overlay"></div>
@@ -1070,7 +1055,6 @@
     </section>
   </div>
 
-  <!-- Mini-Player -->
   <div class="mini-player hidden" id="miniPlayer">
     <div class="mini-progress" id="miniProgress"></div>
     <div class="mini-art" id="miniArt"></div>
@@ -1086,7 +1070,6 @@
     </button>
   </div>
 
-  <!-- Settings Sheet (Wallpapers, EQ, Sleep Timer, Scan) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1100,7 +1083,6 @@
     </div>
   </div>
 
-  <!-- Import Modal -->
   <div class="modal-backdrop" id="importModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1113,7 +1095,6 @@
     </div>
   </div>
 
-  <!-- Track Context Menu -->
   <div class="modal-backdrop" id="actionModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1130,7 +1111,6 @@
     </div>
   </div>
 
-  <!-- Create Playlist Modal -->
   <div class="modal-backdrop" id="createPlModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1142,7 +1122,6 @@
     </div>
   </div>
 
-  <!-- Pick Playlist Modal -->
   <div class="modal-backdrop" id="pickPlModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1154,7 +1133,6 @@
     </div>
   </div>
 
-  <!-- Add Songs to Playlist Modal -->
   <div class="modal-backdrop" id="addSongsPlModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1165,7 +1143,6 @@
     </div>
   </div>
 
-  <!-- Wallpapers Modal -->
   <div class="modal-backdrop" id="wpModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1185,7 +1162,6 @@
     </div>
   </div>
 
-  <!-- 5-Band EQ Modal -->
   <div class="modal-backdrop" id="eqModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1200,7 +1176,6 @@
     </div>
   </div>
 
-  <!-- Sleep Timer Modal -->
   <div class="modal-backdrop" id="timerModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1222,7 +1197,6 @@
     </div>
   </div>
 
-  <!-- Lyrics Editor Modal -->
   <div class="modal-backdrop" id="lyricsEditorModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1237,7 +1211,6 @@
     </div>
   </div>
 
-  <!-- Track Info Modal -->
   <div class="modal-backdrop" id="infoModal">
     <div class="action-sheet">
       <div class="sheet-header">
@@ -1251,7 +1224,6 @@
   <audio id="audio"></audio>
 
   <script>
-    // Auto-clean accidental markdown code-fence text nodes (```html / ```)
     Array.from(document.body.childNodes).forEach((n) => {
       if (n.nodeType === 3 && n.textContent.includes("```")) n.remove();
     });
@@ -1360,6 +1332,7 @@
     let contextTargetId = null;
     let isScanning = false;
     let scanErrorMsg = "";
+    let lastNotifSyncMs = 0;
 
     let sleepMode = "off";
     let sleepRemainingSec = 0;
@@ -1437,28 +1410,64 @@
       return String(str).replace(/_/g, " ").replace(/\s+/g, " ").trim();
     }
 
-    function syncWidgetState() {
-      if (!hasNativeScanner() || !window.Capacitor.Plugins.MtituScanner.updateWidget) return;
+    // --- Sync Android Notification Bar, Lock Screen & Home Widget ---
+    function syncSystemMedia(force = false) {
+      const now = Date.now();
+      if (!force && now - lastNotifSyncMs < 1800) return;
+      lastNotifSyncMs = now;
+
+      if (!hasNativeScanner()) return;
+      const plugin = window.Capacitor.Plugins.MtituScanner;
       const track = tracks.find((t) => t.id === currentTrackId);
-      try {
-        window.Capacitor.Plugins.MtituScanner.updateWidget({
-          title: track ? track.title : "MTITU MUSIC",
-          artist: track ? track.artist : "Tap to play offline music",
-          isPlaying: !audio.paused
-        });
-      } catch {}
+
+      if (plugin.updateWidget) {
+        try {
+          plugin.updateWidget({
+            title: track ? track.title : "MTITU MUSIC",
+            artist: track ? track.artist : "Tap to play offline music",
+            isPlaying: !audio.paused
+          });
+        } catch {}
+      }
+
+      if (plugin.updateNotification && track) {
+        try {
+          plugin.updateNotification({
+            title: track.title,
+            artist: track.artist,
+            album: track.album || "MTITU MUSIC",
+            artPath: track.rawArtPath || "",
+            isPlaying: !audio.paused,
+            durationMs: Math.floor((audio.duration || 0) * 1000),
+            positionMs: Math.floor((audio.currentTime || 0) * 1000)
+          });
+        } catch {}
+      }
     }
 
-    window.mtituWidgetCommand = function (action) {
-      if (action === "playPause") audio.paused ? playAudio() : pauseAudio();
-      else if (action === "next") playNext();
-      else if (action === "prev") playPrev();
+    window.mtituWidgetCommand = function (action, positionSec) {
+      if (action === "play") {
+        if (audio.paused) playAudio();
+      } else if (action === "pause") {
+        if (!audio.paused) pauseAudio();
+      } else if (action === "playPause") {
+        audio.paused ? playAudio() : pauseAudio();
+      } else if (action === "next") {
+        playNext();
+      } else if (action === "prev") {
+        playPrev();
+      } else if (action === "seek" && typeof positionSec === "number") {
+        if (audio.duration) {
+          audio.currentTime = Math.max(0, Math.min(audio.duration, positionSec));
+          syncSystemMedia(true);
+        }
+      }
     };
 
     if (hasNativeScanner() && window.Capacitor.Plugins.MtituScanner.addListener) {
       try {
         window.Capacitor.Plugins.MtituScanner.addListener("widgetAction", (data) => {
-          if (data && data.action) window.mtituWidgetCommand(data.action);
+          if (data && data.action) window.mtituWidgetCommand(data.action, data.positionSec);
         });
       } catch {}
     }
@@ -1486,6 +1495,7 @@
             id: trackKey,
             isNative: true,
             path: item.path,
+            rawArtPath: item.artPath || "",
             fileName,
             size: item.size || 0,
             title: cleanDisplayText(item.title || parseFilename(fileName).title),
@@ -1559,7 +1569,7 @@
           const rows = req.result || [];
           rows.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
           const manual = rows.map((r) => ({
-            ...r, isNative: false, fileName: r.file?.name || r.title, size: r.file?.size || 0,
+            ...r, isNative: false, rawArtPath: "", fileName: r.file?.name || r.title, size: r.file?.size || 0,
             favorite: !!(favMap[r.id] ?? r.favorite), lyrics: lyricsMap[r.id] ?? r.lyrics ?? "",
             url: URL.createObjectURL(r.file), artUrl: r.artBlob ? URL.createObjectURL(r.artBlob) : null
           }));
@@ -1620,7 +1630,6 @@
       npWallpaperLayer.classList.add("zoomed");
     }
 
-    // Settings Modal Triggers
     topSettingsBtn.addEventListener("click", () => {
       document.getElementById("setScanBtn").style.display = hasNativeScanner() ? "flex" : "none";
       settingsModal.classList.add("open");
@@ -1883,7 +1892,7 @@
         if (!firstNewId) firstNewId = id;
 
         const track = {
-          id, isNative: false, fileName: file.name, size: file.size,
+          id, isNative: false, rawArtPath: "", fileName: file.name, size: file.size,
           title: cleanDisplayText(meta.title), artist: cleanDisplayText(meta.artist), album: cleanDisplayText(meta.album), folder: folderName,
           favorite: false, lyrics: meta.lyrics, gradient: gradients[(tracks.length + i) % gradients.length],
           artBlob: meta.artBlob, artUrl: meta.artBlob ? URL.createObjectURL(meta.artBlob) : null,
@@ -2595,7 +2604,7 @@
       updateMediaSession(track);
       render();
       if (autoPlay) playAudio();
-      else { syncPlayIcons(); syncWidgetState(); }
+      else { syncPlayIcons(); syncSystemMedia(true); }
     }
 
     function playAudio() {
@@ -2604,7 +2613,7 @@
       setupAudioGraph();
       audio.play();
       syncPlayIcons();
-      syncWidgetState();
+      syncSystemMedia(true);
       render();
       if (stageMode === "viz") drawVisualizer();
     }
@@ -2612,7 +2621,7 @@
     function pauseAudio() {
       audio.pause();
       syncPlayIcons();
-      syncWidgetState();
+      syncSystemMedia(true);
       render();
     }
 
@@ -2658,7 +2667,7 @@
     function playPrev() {
       const list = getActivePlaybackList();
       if (!list.length) return;
-      if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+      if (audio.currentTime > 3) { audio.currentTime = 0; syncSystemMedia(true); return; }
       const idx = list.findIndex((t) => t.id === currentTrackId);
       loadTrackById(list[(idx - 1 + list.length) % list.length].id, true);
     }
@@ -2666,6 +2675,8 @@
     nextBtn.addEventListener("click", playNext);
     prevBtn.addEventListener("click", playPrev);
     miniNextBtn.addEventListener("click", (e) => { e.stopPropagation(); playNext(); });
+
+    audio.addEventListener("loadedmetadata", () => syncSystemMedia(true));
 
     audio.addEventListener("ended", () => {
       if (sleepMode === "end") {
@@ -2691,12 +2702,19 @@
       currentTimeEl.textContent = formatTime(audio.currentTime);
       totalTimeEl.textContent = formatTime(audio.duration);
       syncLyricsHighlight(audio.currentTime);
+      syncSystemMedia(false);
       if ("mediaSession" in navigator && "setPositionState" in navigator.mediaSession) {
         try { navigator.mediaSession.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate, position: audio.currentTime }); } catch {}
       }
     });
 
-    seekBar.addEventListener("input", () => { if (audio.duration) audio.currentTime = (seekBar.value / 100) * audio.duration; });
+    seekBar.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+        syncSystemMedia(true);
+      }
+    });
+
     function formatTime(sec) {
       if (!sec || isNaN(sec)) return "0:00";
       const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -2830,7 +2848,7 @@
           npArtist.textContent = "Select a song to start listening";
           applyStageWallpaper();
           renderLyricsForCurrentTrack();
-          syncWidgetState();
+          syncSystemMedia(true);
         }
       }
       if (rerender) render();
