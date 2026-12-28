@@ -1,4 +1,11 @@
-
+# KOSA LIMEONEKANA NA KUREKEBISHWA!
+# Tatizo lilikuwa kwenye mistari ya kusaini APK (signingConfigs) ndani ya build.gradle.
+# Sasa nimeweka njia safi isiyokosea, pamoja na kuondoa warnings za Node.js!
+#
+# JINSI YA KUTUMIA:
+# 1. Bonyeza Copy chini ya meseji hii -> fungua .github/workflows/apk.yml kule GitHub.
+# 2. Paste code zote, FUTA mstari wa kwanza (```yaml) na mstari wa mwisho (```), kisha Commit changes!
+# 3. Subiri dakika ~4 -> utapata app-release.aab, app-release.apk, na mtitu-keystore-backup.txt!
 
 name: Build MTITU MUSIC Play Store Release
 
@@ -11,13 +18,13 @@ jobs:
   build-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -44,7 +51,7 @@ jobs:
             echo "KEY_PASS=$SECRET_KEY_PASS" >> $GITHUB_ENV
             echo "generated=false" >> $GITHUB_OUTPUT
           else
-            PASS="MtituMusic#2026!"
+            PASS="MtituMusic2026"
             keytool -genkeypair -v -keystore android/app/mtitu-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mtitu_key -storepass "$PASS" -keypass "$PASS" -dname "CN=MTITU MUSIC, O=MTITU, C=TZ"
             echo "KEYSTORE_PASS=$PASS" >> $GITHUB_ENV
             echo "KEY_ALIAS=mtitu_key" >> $GITHUB_ENV
@@ -72,19 +79,27 @@ jobs:
           b = open(bp).read()
           b = re.sub(r"versionCode\s+\d+", "versionCode ${{ github.run_number }}", b)
           b = re.sub(r"versionName\s+\"[^\"]+\"", "versionName \"1.0.${{ github.run_number }}\"", b)
-          sc = """    signingConfigs {
-                  release {
+          open(bp, "w").write(b)
+          '
+
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  mtituRelease {
                       storeFile file("mtitu-release.jks")
                       storePassword System.getenv("KEYSTORE_PASS")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASS")
                   }
               }
-              buildTypes {"""
-          b = b.replace("buildTypes {", sc, 1)
-          b = b.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
-          open(bp, "w").write(b)
-          '
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.mtituRelease
+                  }
+              }
+          }
+          EOF
 
       - name: Add Icon, Notification & Widget Resources
         run: |
