@@ -1,6 +1,16 @@
+# HATUA YA 2 (KAMILI): NOTIFICATION BAR + LOCK SCREEN + AUTO-THUMBNAILS + PLAY STORE (.aab & Signed APK)
+# Meseji iliyopita ilikatika mwishoni—hii hapa YAML KAMILI na fupi isiyokatika!
+#
+# JINSI YA KUTUMIA:
+# 1. Hakikisha www/index.html tayari ina code mpya tuliyoweka kwenye hatua ya 1.
+# 2. Bonyeza Copy chini ya meseji hii -> fungua .github/workflows/main.yml (au build-apk.yml) kule GitHub.
+# 3. Paste code zote, FUTA mstari wa kwanza (```yaml) na mstari wa mwisho (```), kisha Commit changes!
+# 4. Baada ya dakika ~4 kwenye Actions -> Artifacts utapata:
+#    - app-release.aab  (Ya ku-upload Google Play Store!)
+#    - app-release.apk  (Install kwenye simu yako ujaribu Notification Bar & Lock Screen!)
+#    - mtitu-keystore-backup.txt (Hifadhi hii key salama kwa ajili ya updates za Play Store!)
 
-
-name: Build MTITU MUSIC APK
+name: Build MTITU MUSIC Play Store Release
 
 on:
   push:
@@ -8,119 +18,132 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout files
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Capacitor & Android Project
+      - name: Setup Capacitor & Android
         run: |
           npm init -y
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           echo '{"appId":"com.mtitu.music","appName":"MTITU MUSIC","webDir":"www"}' > capacitor.config.json
           npx cap add android
 
-      - name: Add Custom M-Under-Headphones Icon & Widget Resources
+      - name: Configure SDK 36 & Release Signing
+        id: sign
+        env:
+          SECRET_B64: ${{ secrets.MTITU_KEYSTORE_B64 }}
+          SECRET_STORE_PASS: ${{ secrets.MTITU_KEYSTORE_PASS }}
+          SECRET_ALIAS: ${{ secrets.MTITU_KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.MTITU_KEY_PASS }}
+        run: |
+          if [ -n "$SECRET_B64" ]; then
+            echo "$SECRET_B64" | base64 -d > android/app/mtitu-release.jks
+            echo "KEYSTORE_PASS=$SECRET_STORE_PASS" >> $GITHUB_ENV
+            echo "KEY_ALIAS=$SECRET_ALIAS" >> $GITHUB_ENV
+            echo "KEY_PASS=$SECRET_KEY_PASS" >> $GITHUB_ENV
+            echo "generated=false" >> $GITHUB_OUTPUT
+          else
+            PASS="MtituMusic#2026!"
+            keytool -genkeypair -v -keystore android/app/mtitu-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mtitu_key -storepass "$PASS" -keypass "$PASS" -dname "CN=MTITU MUSIC, O=MTITU, C=TZ"
+            echo "KEYSTORE_PASS=$PASS" >> $GITHUB_ENV
+            echo "KEY_ALIAS=mtitu_key" >> $GITHUB_ENV
+            echo "KEY_PASS=$PASS" >> $GITHUB_ENV
+            echo "generated=true" >> $GITHUB_OUTPUT
+            {
+              echo "=== HIFADHI HII KWA AJILI YA PLAY STORE UPDATES ==="
+              echo "MTITU_KEYSTORE_PASS=$PASS"
+              echo "MTITU_KEY_ALIAS=mtitu_key"
+              echo "MTITU_KEY_PASS=$PASS"
+              echo "MTITU_KEYSTORE_B64=$(base64 -w 0 android/app/mtitu-release.jks)"
+            } > mtitu-keystore-backup.txt
+          fi
+
+          python3 -c '
+          import os, re
+          vp = "android/variables.gradle"
+          if os.path.exists(vp):
+              s = open(vp).read()
+              s = re.sub(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 36", s)
+              s = re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", s)
+              open(vp, "w").write(s)
+
+          bp = "android/app/build.gradle"
+          b = open(bp).read()
+          b = re.sub(r"versionCode\s+\d+", "versionCode ${{ github.run_number }}", b)
+          b = re.sub(r"versionName\s+\"[^\"]+\"", "versionName \"1.0.${{ github.run_number }}\"", b)
+          sc = """    signingConfigs {
+                  release {
+                      storeFile file("mtitu-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASS")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASS")
+                  }
+              }
+              buildTypes {"""
+          b = b.replace("buildTypes {", sc, 1)
+          b = b.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
+          open(bp, "w").write(b)
+          '
+
+      - name: Add Icon, Notification & Widget Resources
         run: |
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/layout android/app/src/main/res/xml
 
           cat << 'EOF' > android/app/src/main/res/drawable/mtitu_icon_bg.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path
-                  android:fillColor="#110F0E"
-                  android:pathData="M0,0h108v108h-108z" />
-              <path
-                  android:fillColor="#261610"
-                  android:pathData="M54,54m-42,0a42,42 0,1 1,84 0a42,42 0,1 1,-84 0" />
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#110F0E" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#261610" android:pathData="M54,54m-42,0a42,42 0,1 1,84 0a42,42 0,1 1,-84 0"/>
           </vector>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/drawable/mtitu_icon_fg.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path
-                  android:fillColor="#00000000"
-                  android:strokeColor="#FFFFFF"
-                  android:strokeWidth="5.5"
-                  android:strokeLineCap="round"
-                  android:pathData="M30,55 C30,30 78,30 78,55" />
-              <path
-                  android:fillColor="#00000000"
-                  android:strokeColor="#F04E23"
-                  android:strokeWidth="2.5"
-                  android:strokeLineCap="round"
-                  android:pathData="M36,44 C41,33 67,33 72,44" />
-              <path
-                  android:fillColor="#F04E23"
-                  android:pathData="M29.5,48 A4.5,4.5 0,0 1,34 52.5 L34,65.5 A4.5,4.5 0,0 1,29.5 70 A4.5,4.5 0,0 1,25 65.5 L25,52.5 A4.5,4.5 0,0 1,29.5 48 Z" />
-              <path
-                  android:fillColor="#FFFFFF"
-                  android:pathData="M33.5,51.5 L36.5,51.5 L36.5,66.5 L33.5,66.5 Z" />
-              <path
-                  android:fillColor="#F04E23"
-                  android:pathData="M78.5,48 A4.5,4.5 0,0 1,83 52.5 L83,65.5 A4.5,4.5 0,0 1,78.5 70 A4.5,4.5 0,0 1,74 65.5 L74,52.5 A4.5,4.5 0,0 1,78.5 48 Z" />
-              <path
-                  android:fillColor="#FFFFFF"
-                  android:pathData="M71.5,51.5 L74.5,51.5 L74.5,66.5 L71.5,66.5 Z" />
-              <path
-                  android:fillColor="#00000000"
-                  android:strokeColor="#FFFFFF"
-                  android:strokeWidth="5.8"
-                  android:strokeLineCap="round"
-                  android:strokeLineJoin="round"
-                  android:pathData="M42,74 L42,51 L54,64 L66,51 L66,74" />
-              <path
-                  android:fillColor="#F04E23"
-                  android:pathData="M54,75m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:pathData="M30,55 C30,30 78,30 78,55"/>
+              <path android:fillColor="#00000000" android:strokeColor="#F04E23" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M36,44 C41,33 67,33 72,44"/>
+              <path android:fillColor="#F04E23" android:pathData="M29.5,48 A4.5,4.5 0,0 1,34 52.5 L34,65.5 A4.5,4.5 0,0 1,29.5 70 A4.5,4.5 0,0 1,25 65.5 L25,52.5 A4.5,4.5 0,0 1,29.5 48 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M33.5,51.5 L36.5,51.5 L36.5,66.5 L33.5,66.5 Z"/>
+              <path android:fillColor="#F04E23" android:pathData="M78.5,48 A4.5,4.5 0,0 1,83 52.5 L83,65.5 A4.5,4.5 0,0 1,78.5 70 A4.5,4.5 0,0 1,74 65.5 L74,52.5 A4.5,4.5 0,0 1,78.5 48 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M71.5,51.5 L74.5,51.5 L74.5,66.5 L71.5,66.5 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M42,74 L42,51 L54,64 L66,51 L66,74"/>
+              <path android:fillColor="#F04E23" android:pathData="M54,75m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_notif_music.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M12,3a9,9 0,0 0,-9 9v7c0,1.1 0.9,2 2,2h2v-6H5v-3a7,7 0,0 1,14 0v3h-2v6h2c1.1,0 2,-0.9 2,-2v-7a9,9 0,0 0,-9 -9z"/>
           </vector>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@drawable/mtitu_icon_bg" />
-              <foreground android:drawable="@drawable/mtitu_icon_fg" />
-              <monochrome android:drawable="@drawable/mtitu_icon_fg" />
+              <background android:drawable="@drawable/mtitu_icon_bg"/>
+              <foreground android:drawable="@drawable/mtitu_icon_fg"/>
+              <monochrome android:drawable="@drawable/mtitu_icon_fg"/>
           </adaptive-icon>
           EOF
-
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
           cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
-          <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#EB1A1918" />
-              <corners android:radius="18dp" />
-              <stroke android:width="1dp" android:color="#4DF04E23" />
+              <solid android:color="#EB1A1918"/><corners android:radius="18dp"/><stroke android:width="1dp" android:color="#4DF04E23"/>
           </shape>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/drawable/widget_badge_bg.xml
-          <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#F04E23" />
-              <corners android:radius="10dp" />
+              <solid android:color="#F04E23"/><corners android:radius="10dp"/>
           </shape>
           EOF
 
@@ -149,107 +172,37 @@ jobs:
           EOF
 
           cat << 'EOF' > android/app/src/main/res/layout/widget_mtitu.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widgetRoot"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
-              android:padding="12dp">
-
-              <TextView
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
-                  android:background="@drawable/widget_badge_bg"
-                  android:gravity="center"
-                  android:text="M"
-                  android:textColor="#FFFFFF"
-                  android:textSize="18sp"
-                  android:textStyle="bold" />
-
-              <LinearLayout
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_marginStart="12dp"
-                  android:layout_marginEnd="8dp"
-                  android:layout_weight="1"
-                  android:orientation="vertical">
-
-                  <TextView
-                      android:id="@+id/widgetTitle"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="MTITU MUSIC"
-                      android:textColor="#FFFFFF"
-                      android:textSize="14sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/widgetArtist"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="Tap to play offline music"
-                      android:textColor="#9E9A96"
-                      android:textSize="12sp" />
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widgetRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+              <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/widget_badge_bg" android:gravity="center" android:text="M" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
+                  <TextView android:id="@+id/widgetTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="MTITU MUSIC" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/widgetArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Tap to play offline music" android:textColor="#9E9A96" android:textSize="12sp"/>
               </LinearLayout>
-
-              <ImageButton
-                  android:id="@+id/widgetPrevBtn"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:background="@android:color/transparent"
-                  android:contentDescription="Previous"
-                  android:src="@drawable/ic_widget_prev" />
-
-              <ImageButton
-                  android:id="@+id/widgetPlayPauseBtn"
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
-                  android:layout_marginStart="2dp"
-                  android:layout_marginEnd="2dp"
-                  android:background="@drawable/widget_badge_bg"
-                  android:contentDescription="Play Pause"
-                  android:src="@drawable/ic_widget_play" />
-
-              <ImageButton
-                  android:id="@+id/widgetNextBtn"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:background="@android:color/transparent"
-                  android:contentDescription="Next"
-                  android:src="@drawable/ic_widget_next" />
+              <ImageButton android:id="@+id/widgetPrevBtn" android:layout_width="36dp" android:layout_height="36dp" android:background="@android:color/transparent" android:src="@drawable/ic_widget_prev"/>
+              <ImageButton android:id="@+id/widgetPlayPauseBtn" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_badge_bg" android:src="@drawable/ic_widget_play"/>
+              <ImageButton android:id="@+id/widgetNextBtn" android:layout_width="36dp" android:layout_height="36dp" android:background="@android:color/transparent" android:src="@drawable/ic_widget_next"/>
           </LinearLayout>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/xml/mtitu_widget_info.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:minWidth="250dp"
-              android:minHeight="60dp"
-              android:targetCellWidth="4"
-              android:targetCellHeight="1"
-              android:updatePeriodMillis="0"
-              android:initialLayout="@layout/widget_mtitu"
-              android:resizeMode="horizontal|vertical"
-              android:widgetCategory="home_screen" />
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="60dp" android:targetCellWidth="4" android:targetCellHeight="1" android:updatePeriodMillis="0" android:initialLayout="@layout/widget_mtitu" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
           EOF
 
-      - name: Add Native Audio Scanner, Widget Provider & Manifest
+      - name: Add Media Service, Scanner, Thumbnails, Widget & Manifest
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
           perms = """    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
           """
-          receiver = """        <receiver android:name="com.mtitu.music.MtituWidgetProvider" android:exported="true">
+          comp = """        <service android:name="com.mtitu.music.MtituMediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+                  <receiver android:name="com.mtitu.music.MtituWidgetProvider" android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                           <action android:name="com.mtitu.music.WIDGET_PLAY_PAUSE" />
@@ -259,10 +212,130 @@ jobs:
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/mtitu_widget_info" />
                   </receiver>
               </application>"""
-          s = s.replace("<application", perms + "<application", 1)
-          s = s.replace("</application>", receiver, 1)
+          s = s.replace("<application", perms + "<application", 1).replace("</application>", comp, 1)
           open(p, "w").write(s)
           '
+
+          cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MtituMediaService.java
+          package com.mtitu.music;
+
+          import android.app.*;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.graphics.drawable.Icon;
+          import android.media.MediaMetadata;
+          import android.media.session.MediaSession;
+          import android.media.session.PlaybackState;
+          import android.os.Build;
+          import android.os.IBinder;
+          import java.io.File;
+
+          public class MtituMediaService extends Service {
+              public static final String CHANNEL_ID = "mtitu_playback_channel";
+              public static final int NOTIF_ID = 101;
+              public static final String ACTION_UPDATE = "com.mtitu.music.NOTIF_UPDATE";
+              public static final String ACTION_PLAY_PAUSE = "com.mtitu.music.NOTIF_PLAY_PAUSE";
+              public static final String ACTION_NEXT = "com.mtitu.music.NOTIF_NEXT";
+              public static final String ACTION_PREV = "com.mtitu.music.NOTIF_PREV";
+
+              private MediaSession mediaSession;
+              private Notification lastNotification;
+              private String lastArtPath = "";
+              private Bitmap cachedArt = null;
+
+              @Override public void onCreate() {
+                  super.onCreate();
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "MTITU Music Playback", NotificationManager.IMPORTANCE_LOW);
+                      ch.setShowBadge(false);
+                      ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+                  mediaSession = new MediaSession(this, "MtituMediaSession");
+                  mediaSession.setCallback(new MediaSession.Callback() {
+                      @Override public void onPlay() { MtituScannerPlugin.dispatchWidgetAction("play"); }
+                      @Override public void onPause() { MtituScannerPlugin.dispatchWidgetAction("pause"); }
+                      @Override public void onSkipToNext() { MtituScannerPlugin.dispatchWidgetAction("next"); }
+                      @Override public void onSkipToPrevious() { MtituScannerPlugin.dispatchWidgetAction("prev"); }
+                      @Override public void onSeekTo(long pos) { MtituScannerPlugin.dispatchSeek(pos / 1000.0); }
+                  });
+                  mediaSession.setActive(true);
+              }
+
+              @Override public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent != null && intent.getAction() != null) {
+                      String act = intent.getAction();
+                      if (ACTION_PLAY_PAUSE.equals(act)) { MtituScannerPlugin.dispatchWidgetAction("playPause"); ensureFg(); return START_STICKY; }
+                      if (ACTION_NEXT.equals(act)) { MtituScannerPlugin.dispatchWidgetAction("next"); ensureFg(); return START_STICKY; }
+                      if (ACTION_PREV.equals(act)) { MtituScannerPlugin.dispatchWidgetAction("prev"); ensureFg(); return START_STICKY; }
+                  }
+
+                  String title = intent != null && intent.getStringExtra("title") != null ? intent.getStringExtra("title") : "MTITU MUSIC";
+                  String artist = intent != null && intent.getStringExtra("artist") != null ? intent.getStringExtra("artist") : "Unknown Artist";
+                  String album = intent != null && intent.getStringExtra("album") != null ? intent.getStringExtra("album") : "MTITU MUSIC";
+                  String artPath = intent != null && intent.getStringExtra("artPath") != null ? intent.getStringExtra("artPath") : "";
+                  boolean isPlaying = intent != null && intent.getBooleanExtra("isPlaying", false);
+                  long dur = intent != null ? intent.getLongExtra("durationMs", 0L) : 0L;
+                  long pos = intent != null ? intent.getLongExtra("positionMs", 0L) : 0L;
+
+                  if (!artPath.equals(lastArtPath)) {
+                      lastArtPath = artPath;
+                      cachedArt = (!artPath.isEmpty() && new File(artPath).exists()) ? BitmapFactory.decodeFile(artPath) : null;
+                  }
+
+                  MediaMetadata.Builder mb = new MediaMetadata.Builder()
+                      .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                      .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                      .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
+                      .putLong(MediaMetadata.METADATA_KEY_DURATION, Math.max(0L, dur));
+                  if (cachedArt != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cachedArt);
+                  mediaSession.setMetadata(mb.build());
+
+                  long acts = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_SEEK_TO;
+                  mediaSession.setPlaybackState(new PlaybackState.Builder().setActions(acts).setState(isPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, Math.max(0L, pos), isPlaying ? 1f : 0f).build());
+
+                  PendingIntent openApp = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+                  nb.setSmallIcon(R.drawable.ic_notif_music).setContentTitle(title).setContentText(artist).setSubText(album)
+                    .setContentIntent(openApp).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(isPlaying).setOnlyAlertOnce(true)
+                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_widget_prev), "Prev", svcAct(ACTION_PREV, 11)).build())
+                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, isPlaying ? R.drawable.ic_widget_pause : R.drawable.ic_widget_play), isPlaying ? "Pause" : "Play", svcAct(ACTION_PLAY_PAUSE, 12)).build())
+                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_widget_next), "Next", svcAct(ACTION_NEXT, 13)).build())
+                    .setStyle(new Notification.MediaStyle().setMediaSession(mediaSession.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+                  if (cachedArt != null) nb.setLargeIcon(cachedArt);
+
+                  lastNotification = nb.build();
+                  startFg(lastNotification);
+                  return START_STICKY;
+              }
+
+              private void ensureFg() {
+                  if (lastNotification == null) {
+                      Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+                      lastNotification = nb.setSmallIcon(R.drawable.ic_notif_music).setContentTitle("MTITU MUSIC").build();
+                  }
+                  startFg(lastNotification);
+              }
+
+              private void startFg(Notification n) {
+                  if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                  else startForeground(NOTIF_ID, n);
+              }
+
+              private PendingIntent svcAct(String act, int code) {
+                  Intent i = new Intent(this, MtituMediaService.class);
+                  i.setAction(act);
+                  if (Build.VERSION.SDK_INT >= 26) return PendingIntent.getForegroundService(this, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  return PendingIntent.getService(this, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              @Override public void onDestroy() { if (mediaSession != null) { mediaSession.setActive(false); mediaSession.release(); } super.onDestroy(); }
+              @Override public IBinder onBind(Intent intent) { return null; }
+          }
+          EOF
 
           cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MtituWidgetProvider.java
           package com.mtitu.music;
@@ -270,73 +343,48 @@ jobs:
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
-          import android.content.ComponentName;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
+          import android.content.*;
           import android.widget.RemoteViews;
 
           public class MtituWidgetProvider extends AppWidgetProvider {
-
               public static final String ACTION_PLAY_PAUSE = "com.mtitu.music.WIDGET_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.mtitu.music.WIDGET_NEXT";
               public static final String ACTION_PREV = "com.mtitu.music.WIDGET_PREV";
 
-              @Override
-              public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-                  for (int widgetId : appWidgetIds) {
-                      updateWidgetView(context, appWidgetManager, widgetId);
-                  }
+              @Override public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  for (int id : ids) updateView(ctx, mgr, id);
               }
 
-              @Override
-              public void onReceive(Context context, Intent intent) {
-                  super.onReceive(context, intent);
-                  String action = intent.getAction();
-                  if (ACTION_PLAY_PAUSE.equals(action)) {
-                      MtituScannerPlugin.dispatchWidgetAction("playPause");
-                  } else if (ACTION_NEXT.equals(action)) {
-                      MtituScannerPlugin.dispatchWidgetAction("next");
-                  } else if (ACTION_PREV.equals(action)) {
-                      MtituScannerPlugin.dispatchWidgetAction("prev");
-                  }
+              @Override public void onReceive(Context ctx, Intent intent) {
+                  super.onReceive(ctx, intent);
+                  String a = intent.getAction();
+                  if (ACTION_PLAY_PAUSE.equals(a)) MtituScannerPlugin.dispatchWidgetAction("playPause");
+                  else if (ACTION_NEXT.equals(a)) MtituScannerPlugin.dispatchWidgetAction("next");
+                  else if (ACTION_PREV.equals(a)) MtituScannerPlugin.dispatchWidgetAction("prev");
               }
 
-              public static void updateAllWidgets(Context context) {
-                  AppWidgetManager mgr = AppWidgetManager.getInstance(context);
-                  ComponentName cn = new ComponentName(context, MtituWidgetProvider.class);
-                  int[] ids = mgr.getAppWidgetIds(cn);
-                  for (int id : ids) {
-                      updateWidgetView(context, mgr, id);
-                  }
+              public static void updateAllWidgets(Context ctx) {
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, MtituWidgetProvider.class))) updateView(ctx, mgr, id);
               }
 
-              private static void updateWidgetView(Context context, AppWidgetManager mgr, int widgetId) {
-                  SharedPreferences prefs = context.getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE);
-                  String title = prefs.getString("title", "MTITU MUSIC");
-                  String artist = prefs.getString("artist", "Tap to play offline music");
-                  boolean isPlaying = prefs.getBoolean("isPlaying", false);
-
-                  RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_mtitu);
-                  views.setTextViewText(R.id.widgetTitle, title);
-                  views.setTextViewText(R.id.widgetArtist, artist);
-                  views.setImageViewResource(R.id.widgetPlayPauseBtn, isPlaying ? R.drawable.ic_widget_pause : R.drawable.ic_widget_play);
-
-                  Intent launchIntent = new Intent(context, MainActivity.class);
-                  PendingIntent openAppPending = PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                  views.setOnClickPendingIntent(R.id.widgetRoot, openAppPending);
-
-                  views.setOnClickPendingIntent(R.id.widgetPrevBtn, getActionPending(context, ACTION_PREV, 1));
-                  views.setOnClickPendingIntent(R.id.widgetPlayPauseBtn, getActionPending(context, ACTION_PLAY_PAUSE, 2));
-                  views.setOnClickPendingIntent(R.id.widgetNextBtn, getActionPending(context, ACTION_NEXT, 3));
-
-                  mgr.updateAppWidget(widgetId, views);
+              private static void updateView(Context ctx, AppWidgetManager mgr, int id) {
+                  SharedPreferences p = ctx.getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE);
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_mtitu);
+                  v.setTextViewText(R.id.widgetTitle, p.getString("title", "MTITU MUSIC"));
+                  v.setTextViewText(R.id.widgetArtist, p.getString("artist", "Tap to play offline music"));
+                  v.setImageViewResource(R.id.widgetPlayPauseBtn, p.getBoolean("isPlaying", false) ? R.drawable.ic_widget_pause : R.drawable.ic_widget_play);
+                  v.setOnClickPendingIntent(R.id.widgetRoot, PendingIntent.getActivity(ctx, 0, new Intent(ctx, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                  v.setOnClickPendingIntent(R.id.widgetPrevBtn, bcast(ctx, ACTION_PREV, 1));
+                  v.setOnClickPendingIntent(R.id.widgetPlayPauseBtn, bcast(ctx, ACTION_PLAY_PAUSE, 2));
+                  v.setOnClickPendingIntent(R.id.widgetNextBtn, bcast(ctx, ACTION_NEXT, 3));
+                  mgr.updateAppWidget(id, v);
               }
 
-              private static PendingIntent getActionPending(Context context, String action, int reqCode) {
-                  Intent i = new Intent(context, MtituWidgetProvider.class);
-                  i.setAction(action);
-                  return PendingIntent.getBroadcast(context, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              private static PendingIntent bcast(Context ctx, String act, int code) {
+                  Intent i = new Intent(ctx, MtituWidgetProvider.class);
+                  i.setAction(act);
+                  return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
               }
           }
           EOF
@@ -345,180 +393,190 @@ jobs:
           package com.mtitu.music;
 
           import android.Manifest;
-          import android.content.ContentResolver;
-          import android.content.ContentUris;
-          import android.content.Context;
-          import android.content.SharedPreferences;
+          import android.content.*;
+          import android.content.pm.PackageManager;
           import android.database.Cursor;
           import android.graphics.Bitmap;
           import android.net.Uri;
           import android.os.Build;
+          import android.os.Environment;
           import android.provider.MediaStore;
           import android.util.Size;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.*;
+          import com.getcapacitor.annotation.*;
+          import java.io.*;
+          import java.util.*;
 
-          import com.getcapacitor.JSArray;
-          import com.getcapacitor.JSObject;
-          import com.getcapacitor.PermissionState;
-          import com.getcapacitor.Plugin;
-          import com.getcapacitor.PluginCall;
-          import com.getcapacitor.PluginMethod;
-          import com.getcapacitor.annotation.CapacitorPlugin;
-          import com.getcapacitor.annotation.Permission;
-          import com.getcapacitor.annotation.PermissionCallback;
-
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.util.HashMap;
-          import java.util.Map;
-
-          @CapacitorPlugin(
-              name = "MtituScanner",
-              permissions = {
-                  @Permission(alias = "audio33", strings = { Manifest.permission.READ_MEDIA_AUDIO }),
-                  @Permission(alias = "audioLegacy", strings = { Manifest.permission.READ_EXTERNAL_STORAGE })
-              }
-          )
+          @CapacitorPlugin(name = "MtituScanner", permissions = {
+              @Permission(alias = "media33", strings = { Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.POST_NOTIFICATIONS }),
+              @Permission(alias = "audioLegacy", strings = { Manifest.permission.READ_EXTERNAL_STORAGE })
+          })
           public class MtituScannerPlugin extends Plugin {
-
               private static MtituScannerPlugin instance;
+              private boolean askedExtrasOnce = false;
 
-              @Override
-              public void load() {
-                  instance = this;
-              }
+              @Override public void load() { instance = this; }
 
               public static void dispatchWidgetAction(String action) {
                   if (instance != null) {
-                      JSObject data = new JSObject();
-                      data.put("action", action);
-                      instance.notifyListeners("widgetAction", data);
+                      JSObject d = new JSObject();
+                      d.put("action", action);
+                      instance.notifyListeners("widgetAction", d);
                   }
               }
 
-              @PluginMethod
-              public void updateWidget(PluginCall call) {
-                  String title = call.getString("title", "MTITU MUSIC");
-                  String artist = call.getString("artist", "Tap to play offline music");
-                  boolean isPlaying = Boolean.TRUE.equals(call.getBoolean("isPlaying", false));
+              public static void dispatchSeek(double sec) {
+                  if (instance != null) {
+                      JSObject d = new JSObject();
+                      d.put("action", "seek");
+                      d.put("positionSec", sec);
+                      instance.notifyListeners("widgetAction", d);
+                  }
+              }
 
-                  SharedPreferences prefs = getContext().getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE);
-                  prefs.edit()
-                      .putString("title", title)
-                      .putString("artist", artist)
-                      .putBoolean("isPlaying", isPlaying)
-                      .apply();
+              @PluginMethod public void updateNotification(PluginCall call) {
+                  Intent i = new Intent(getContext(), MtituMediaService.class);
+                  i.setAction(MtituMediaService.ACTION_UPDATE);
+                  i.putExtra("title", call.getString("title", "MTITU MUSIC"));
+                  i.putExtra("artist", call.getString("artist", "Unknown Artist"));
+                  i.putExtra("album", call.getString("album", "MTITU MUSIC"));
+                  i.putExtra("artPath", call.getString("artPath", ""));
+                  i.putExtra("isPlaying", Boolean.TRUE.equals(call.getBoolean("isPlaying", false)));
+                  i.putExtra("durationMs", call.getData().optLong("durationMs", 0L));
+                  i.putExtra("positionMs", call.getData().optLong("positionMs", 0L));
+                  ContextCompat.startForegroundService(getContext(), i);
+                  call.resolve();
+              }
 
+              @PluginMethod public void updateWidget(PluginCall call) {
+                  getContext().getSharedPreferences("MtituWidgetPrefs", Context.MODE_PRIVATE).edit()
+                      .putString("title", call.getString("title", "MTITU MUSIC"))
+                      .putString("artist", call.getString("artist", "Tap to play offline music"))
+                      .putBoolean("isPlaying", Boolean.TRUE.equals(call.getBoolean("isPlaying", false))).apply();
                   MtituWidgetProvider.updateAllWidgets(getContext());
                   call.resolve();
               }
 
-              @PluginMethod
-              public void scanAudio(PluginCall call) {
-                  String alias = Build.VERSION.SDK_INT >= 33 ? "audio33" : "audioLegacy";
-                  if (getPermissionState(alias) != PermissionState.GRANTED) {
-                      requestPermissionForAlias(alias, call, "audioPermsCallback");
-                      return;
-                  }
-                  performScan(call);
-              }
-
-              @PermissionCallback
-              private void audioPermsCallback(PluginCall call) {
-                  String alias = Build.VERSION.SDK_INT >= 33 ? "audio33" : "audioLegacy";
-                  if (getPermissionState(alias) == PermissionState.GRANTED) {
+              @PluginMethod public void scanAudio(PluginCall call) {
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      boolean hasAudio = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                      boolean hasImg = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED;
+                      boolean hasNotif = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                      if (!hasAudio || ((!hasImg || !hasNotif) && !askedExtrasOnce)) {
+                          askedExtrasOnce = true;
+                          requestPermissionForAlias("media33", call, "audioPermsCallback");
+                          return;
+                      }
                       performScan(call);
                   } else {
-                      call.reject("Audio storage permission denied");
+                      if (getPermissionState("audioLegacy") != PermissionState.GRANTED) {
+                          requestPermissionForAlias("audioLegacy", call, "audioPermsCallback");
+                          return;
+                      }
+                      performScan(call);
                   }
+              }
+
+              @PermissionCallback private void audioPermsCallback(PluginCall call) {
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED) performScan(call);
+                      else call.reject("Audio storage permission denied");
+                  } else {
+                      if (getPermissionState("audioLegacy") == PermissionState.GRANTED) performScan(call);
+                      else call.reject("Audio storage permission denied");
+                  }
+              }
+
+              private String stem(String n) { int d = n.lastIndexOf('.'); return (d > 0 ? n.substring(0, d) : n).toLowerCase(Locale.US); }
+              private String norm(String t) { return t == null ? "" : t.toLowerCase(Locale.US).replaceAll("[^a-z0-9]", ""); }
+              private boolean isImg(String n) { String l = n.toLowerCase(Locale.US); return l.endsWith(".jpg") || l.endsWith(".jpeg") || l.endsWith(".png") || l.endsWith(".webp"); }
+
+              private void addThumb(Map<String, String> ex, Map<String, String> nm, File f) {
+                  if (f == null || !f.isFile() || !isImg(f.getName())) return;
+                  String s = stem(f.getName());
+                  if (!s.isEmpty()) ex.putIfAbsent(s, f.getAbsolutePath());
+                  String n = norm(s);
+                  if (!n.isEmpty()) nm.putIfAbsent(n, f.getAbsolutePath());
+              }
+
+              private void buildThumbs(ContentResolver r, Map<String, String> ex, Map<String, String> nm) {
+                  try (Cursor c = r.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Images.Media.DATA}, "LOWER(" + MediaStore.Images.Media.DATA + ") LIKE '%thumbnail%'", null, null)) {
+                      if (c != null) {
+                          int col = c.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                          while (c.moveToNext()) { String p = c.getString(col); if (p != null) addThumb(ex, nm, new File(p)); }
+                      }
+                  } catch (Exception ignored) {}
+                  try {
+                      File ext = Environment.getExternalStorageDirectory();
+                      for (String d : new String[]{"Thumbnails", "thumbnails", ".thumbnails", "Download/Thumbnails", "Download/thumbnails", "Download/.thumbnails", "Music/Thumbnails", "Music/.thumbnails", "Pictures/Thumbnails", "MTITU/Thumbnails"}) {
+                          File dir = new File(ext, d);
+                          if (dir.isDirectory() && dir.listFiles() != null) for (File f : dir.listFiles()) addThumb(ex, nm, f);
+                      }
+                  } catch (Exception ignored) {}
               }
 
               private void performScan(PluginCall call) {
                   new Thread(() -> {
                       JSArray songs = new JSArray();
-                      ContentResolver resolver = getContext().getContentResolver();
+                      ContentResolver res = getContext().getContentResolver();
                       Map<Long, String> artCache = new HashMap<>();
+                      Map<String, String> exThumb = new HashMap<>(), nmThumb = new HashMap<>();
+                      buildThumbs(res, exThumb, nmThumb);
 
-                      String[] projection = {
-                          MediaStore.Audio.Media._ID,
-                          MediaStore.Audio.Media.TITLE,
-                          MediaStore.Audio.Media.ARTIST,
-                          MediaStore.Audio.Media.ALBUM,
-                          MediaStore.Audio.Media.ALBUM_ID,
-                          MediaStore.Audio.Media.DATA,
-                          MediaStore.Audio.Media.DURATION,
-                          MediaStore.Audio.Media.DATE_ADDED,
-                          MediaStore.Audio.Media.SIZE
-                      };
-
-                      String selection = MediaStore.Audio.Media.DURATION + " >= 5000";
-                      String sortOrder = MediaStore.Audio.Media.DATE_ADDED + " DESC";
-
-                      try (Cursor cursor = resolver.query(
-                              MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                              projection,
-                              selection,
-                              null,
-                              sortOrder)) {
-
-                          if (cursor != null) {
-                              int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
-                              int artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
-                              int albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM);
-                              int albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID);
-                              int dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA);
-                              int dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED);
-                              int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
-
-                              while (cursor.moveToNext()) {
-                                  String path = cursor.getString(dataCol);
+                      String[] proj = { MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DATE_ADDED, MediaStore.Audio.Media.SIZE };
+                      try (Cursor c = res.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj, MediaStore.Audio.Media.DURATION + " >= 5000", null, MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+                          if (c != null) {
+                              int tCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE), arCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST),
+                                  alCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM), aidCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID),
+                                  dCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA), dtCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED),
+                                  szCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
+                              while (c.moveToNext()) {
+                                  String path = c.getString(dCol);
                                   if (path == null) continue;
                                   File f = new File(path);
                                   if (!f.exists()) continue;
 
-                                  long albumId = cursor.getLong(albumIdCol);
-                                  String artPath = null;
-
-                                  if (albumId > 0) {
-                                      if (artCache.containsKey(albumId)) {
-                                          artPath = artCache.get(albumId);
-                                      } else {
-                                          File artFile = new File(getContext().getCacheDir(), "mtitu_art_" + albumId + ".jpg");
-                                          if (artFile.exists()) {
-                                              artPath = artFile.getAbsolutePath();
-                                          } else if (Build.VERSION.SDK_INT >= 29) {
-                                              try {
-                                                  Uri albumUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, albumId);
-                                                  Bitmap bmp = resolver.loadThumbnail(albumUri, new Size(256, 256), null);
-                                                  try (FileOutputStream fos = new FileOutputStream(artFile)) {
-                                                      bmp.compress(Bitmap.CompressFormat.JPEG, 82, fos);
-                                                  }
-                                                  artPath = artFile.getAbsolutePath();
-                                              } catch (Exception ignored) {}
-                                          }
-                                          artCache.put(albumId, artPath);
+                                  String title = c.getString(tCol), st = stem(f.getName()), nf = norm(st), nt = norm(title);
+                                  String artPath = exThumb.get(st);
+                                  if (artPath == null && !nf.isEmpty()) artPath = nmThumb.get(nf);
+                                  if (artPath == null && !nt.isEmpty()) artPath = nmThumb.get(nt);
+                                  if (artPath == null && f.getParentFile() != null) {
+                                      for (String ext : new String[]{".jpg", ".jpeg", ".png", ".webp"}) {
+                                          File sImg = new File(f.getParentFile(), st + ext);
+                                          if (sImg.exists()) { artPath = sImg.getAbsolutePath(); break; }
+                                          File sub = new File(f.getParentFile(), "Thumbnails/" + st + ext);
+                                          if (sub.exists()) { artPath = sub.getAbsolutePath(); break; }
                                       }
                                   }
-
-                                  JSObject song = new JSObject();
-                                  song.put("path", path);
-                                  song.put("title", cursor.getString(titleCol));
-                                  song.put("artist", cursor.getString(artistCol));
-                                  song.put("album", cursor.getString(albumCol));
-                                  song.put("folder", f.getParentFile() != null ? f.getParentFile().getName() : "Music");
-                                  song.put("dateAdded", cursor.getLong(dateCol) * 1000L);
-                                  song.put("size", cursor.getLong(sizeCol));
-                                  if (artPath != null) song.put("artPath", artPath);
-                                  songs.put(song);
+                                  if (artPath == null) {
+                                      long aid = c.getLong(aidCol);
+                                      if (aid > 0) {
+                                          if (artCache.containsKey(aid)) artPath = artCache.get(aid);
+                                          else {
+                                              File af = new File(getContext().getCacheDir(), "mtitu_art_" + aid + ".jpg");
+                                              if (af.exists()) artPath = af.getAbsolutePath();
+                                              else if (Build.VERSION.SDK_INT >= 29) {
+                                                  try {
+                                                      Bitmap b = res.loadThumbnail(ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, aid), new Size(256, 256), null);
+                                                      try (FileOutputStream fos = new FileOutputStream(af)) { b.compress(Bitmap.CompressFormat.JPEG, 82, fos); }
+                                                      artPath = af.getAbsolutePath();
+                                                  } catch (Exception ignored) {}
+                                              }
+                                              artCache.put(aid, artPath);
+                                          }
+                                      }
+                                  }
+                                  JSObject s = new JSObject();
+                                  s.put("path", path); s.put("title", title); s.put("artist", c.getString(arCol)); s.put("album", c.getString(alCol));
+                                  s.put("folder", f.getParentFile() != null ? f.getParentFile().getName() : "Music");
+                                  s.put("dateAdded", c.getLong(dtCol) * 1000L); s.put("size", c.getLong(szCol));
+                                  if (artPath != null) s.put("artPath", artPath);
+                                  songs.put(s);
                               }
                           }
-                      } catch (Exception e) {
-                          call.reject("Scan failed: " + e.getMessage());
-                          return;
-                      }
-
-                      JSObject res = new JSObject();
-                      res.put("songs", songs);
-                      call.resolve(res);
+                      } catch (Exception e) { call.reject("Scan failed: " + e.getMessage()); return; }
+                      JSObject out = new JSObject(); out.put("songs", songs); call.resolve(out);
                   }).start();
               }
           }
@@ -526,28 +584,35 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/java/com/mtitu/music/MainActivity.java
           package com.mtitu.music;
-
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
-
           public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(MtituScannerPlugin.class);
-                  super.onCreate(savedInstanceState);
-              }
+              @Override public void onCreate(Bundle s) { registerPlugin(MtituScannerPlugin.class); super.onCreate(s); }
           }
           EOF
 
-      - name: Sync & Build APK
+      - name: Sync & Build Play Store Bundle (.aab) + Signed APK
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease assembleRelease
 
-      - name: Upload APK
+      - name: Upload Play Store Bundle (.aab)
         uses: actions/upload-artifact@v7
         with:
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          archive: false
+
+      - name: Upload Signed Release APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: android/app/build/outputs/apk/release/app-release.apk
+          archive: false
+
+      - name: Upload Play Store Key Backup
+        if: steps.sign.outputs.generated == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: mtitu-keystore-backup.txt
           archive: false
